@@ -1,0 +1,3 @@
+$ErrorActionPreference = 'Stop'
+$stm32Root = Join-Path $PSScriptRoot '../../..'
+& (Join-Path $stm32Root 'flash.ps1') -Target adc_test

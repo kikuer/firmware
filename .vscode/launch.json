@@ -1,0 +1,79 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "STM32 ADC Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "gdbPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-objdump.exe",
+            "serverpath": "C:/Users/xiajh/AppData/Local/Microsoft/WinGet/Packages/xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "cwd": "C:/Users/xiajh/industrial-device-debug/stm32",
+            "executable": "C:/Users/xiajh/industrial-device-debug/stm32/build/adc_test.elf",
+            "configFiles": [
+                "C:/Users/xiajh/industrial-device-debug/stm32/openocd.cfg"
+            ],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "STM32 KEY Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "gdbPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-objdump.exe",
+            "serverpath": "C:/Users/xiajh/AppData/Local/Microsoft/WinGet/Packages/xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "cwd": "C:/Users/xiajh/industrial-device-debug/stm32",
+            "executable": "C:/Users/xiajh/industrial-device-debug/stm32/build/key_test.elf",
+            "configFiles": [
+                "C:/Users/xiajh/industrial-device-debug/stm32/openocd.cfg"
+            ],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "STM32 BEEP Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "gdbPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-objdump.exe",
+            "serverpath": "C:/Users/xiajh/AppData/Local/Microsoft/WinGet/Packages/xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "cwd": "C:/Users/xiajh/industrial-device-debug/stm32",
+            "executable": "C:/Users/xiajh/industrial-device-debug/stm32/build/beep_test.elf",
+            "configFiles": [
+                "C:/Users/xiajh/industrial-device-debug/stm32/openocd.cfg"
+            ],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "STM32 CAN Loopback Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "gdbPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-objdump.exe",
+            "serverpath": "C:/Users/xiajh/AppData/Local/Microsoft/WinGet/Packages/xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "cwd": "C:/Users/xiajh/industrial-device-debug/stm32",
+            "executable": "C:/Users/xiajh/industrial-device-debug/stm32/build/can_loopback_test.elf",
+            "configFiles": ["C:/Users/xiajh/industrial-device-debug/stm32/openocd.cfg"],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "STM32 Industrial Debug",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "gdbPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:/stm/workspace/.tools/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-objdump.exe",
+            "serverpath": "C:/Users/xiajh/AppData/Local/Microsoft/WinGet/Packages/xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "cwd": "C:/Users/xiajh/industrial-device-debug/stm32",
+            "executable": "C:/Users/xiajh/industrial-device-debug/stm32/build/industrial_device.elf",
+            "configFiles": [
+                "C:/Users/xiajh/industrial-device-debug/stm32/openocd.cfg"
+            ],
+            "runToEntryPoint": "main"
+        }
+    ]
+}
