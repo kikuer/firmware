@@ -29,10 +29,12 @@ ip link set can0 up
 python3 /root/industrial-device-system/can_monitor.py --seconds 5 --ping
 ```
 
-脚本同时保存在项目的 `rk3568/can_monitor.py`，不需要第三方 Python 包。`--ping` 发送一次随机诊断帧并核对回复；接收至少一帧遥测且诊断匹配时以状态码 0 退出。直接监听可使用 `candump can0`。
+脚本同时保存在项目的 `rk3568/can_monitor.py`，不需要第三方 Python 包。`--ping` 发送一次随机诊断帧并核对回复；接收至少一帧遥测且诊断匹配时以状态码 0 退出。另有 C++ SocketCAN 程序，可连续收发、核对多次应答并统计序号异常，使用方法见 [RK3568 说明](../rk3568/README.md)。直接监听可使用 `candump can0`。
 
 ## 验证记录与边界
 
 2026-12-05 在用户确认 P5 切至 CAN 后，独立测试帧在两板间双向往返；随后烧录主固件，RK3568 在 3 秒内接收到 30 帧 `0x101`，ADC 值约 3891–3894，随机诊断请求和应答的 8 字节完全一致。RK3568 的 can0 状态为 ERROR-ACTIVE。ADC 值对应当时的实际输入，不代表固定电压或校准结果。
+
+随后使用 C++ 程序实测 60 秒：接收 600 帧遥测，序号缺口为 0，60 次诊断请求均匹配且无超时。`candump` / `cansend` 也确认了指定载荷的诊断往返。具体程序和命令见 [RK3568 说明](../rk3568/README.md)。
 
 主固件以 10 ms 周期轮询 FIFO，尚未实现中断接收队列、业务控制命令、丢帧监测、掉线告警或 STM32 自动 Bus-Off 恢复。`can_service_telemetry_queued` 和 `can_service_reply_queued` 只表示帧已进入发送邮箱，不能证明对端已接收；可借助 RK3568 抓包和诊断往返验证。高总线负载、掉线恢复及长期稳定性尚未测试。
