@@ -38,3 +38,15 @@ ip link set can0 up
 2026-12-05 使用 WSL 的 AArch64 GCC 13.3 静态交叉编译，在 RK3568 Buildroot 系统上运行。5 秒测试收到 50 帧遥测，5 次诊断均匹配；60 秒连续测试收到 600 帧，序号缺口、重复、乱序和格式错误均为 0，60 次诊断均匹配、超时为 0，结束时 can0 为 ERROR-ACTIVE。`candump` / `cansend` 也观察到请求 `7E1#0123456789ABCDEF` 对应的 `7E2#0123456789ABCDEF`。
 
 这些结果证明该次短时测试的双向通信，不能代替长时间、负载、掉线重连或总线故障恢复验证。
+
+## 持续监控与断连恢复
+
+新增 `can_watch`，用于持续监控遥测及诊断应答、识别掉线并在接口可用后重新连接。`make` 同时生成 `build/can_link_check` 和 `build/can_watch`。RK3568 上运行：
+
+`can_watch` 的摘要还显示 `temperature_c` 和 `humidity_percent`。无效采样或链路离线时显示 `invalid`；湿度帧超过 6 秒未更新也显示 `invalid`。这两个数值的帧格式见 [CAN 协议](../docs/03-can-protocol.md)。
+
+```sh
+/root/industrial-device-system/can_watch --seconds 120 --report-seconds 30
+```
+
+不指定 `--seconds` 时会持续运行至 Ctrl+C。监控策略、8 小时测试和断连测试步骤见 [CAN 长时间运行与恢复方案](../docs/07-can-reliability.md)。`can_watch` 不替代开启 `can0`，也不会更改位速率或开机设置。

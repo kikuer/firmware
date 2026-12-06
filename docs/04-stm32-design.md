@@ -15,8 +15,8 @@
 | --- | --- |
 | `stm32/Core/Src/main.c` | HAL、时钟、LED 初始化，启动调度器 |
 | `stm32/Drivers/BSP/LED/led.c` | 封装 LED 引脚及极性 |
-| `stm32/App/freertos_app.c` | 静态创建 LED、Monitor、Key、Sensor 和 CAN 任务 |
-| `stm32/App/can_service.c` | CAN1 轮询接收、ADC 遥测发送和临时诊断回传 |
+| `stm32/App/freertos_app.c` | 静态创建 LED、Monitor、Key、Sensor、DHT11 和 CAN 任务 |
+| `stm32/App/can_service.c` | CAN1 轮询接收、ADC 和温湿度遥测发送及临时诊断回传 |
 | `stm32/App/task_monitor.c` | 不依赖硬件的任务进度监测逻辑 |
 | `stm32/App/freertos_hooks.c` | 断言和栈溢出调试钩子 |
 | `stm32/Core/Src/hal_timebase_tim6.c` | 使用 TIM6 维护 HAL 的毫秒时基 |
@@ -27,6 +27,8 @@
 | `stm32/tests/hardware/key/` | 四个按键独立测试固件及脚本 |
 | `stm32/Drivers/BSP/ADC/sensor_adc.c` | ADC1/PA5 轮询驱动，供独立测试和主固件 |
 | `stm32/tests/hardware/adc/` | ADC 独立测试固件及脚本 |
+| `stm32/Drivers/BSP/DHT11/dht11.c` | DHT11 PG9 单总线驱动 |
+| `stm32/tests/hardware/dht11/` | DHT11 独立测试及观察变量说明 |
 | `stm32/tests/hardware/can_loopback/` | CAN1 静默内部回环独立测试 |
 
 用户已确认 [蜂鸣器测试](../stm32/tests/hardware/beep/README.md)中短响、长停，对应 PF8 高电平响。主固件开机先设为低电平，Monitor 发现 LED0 或 LED1 任务超时时让蜂鸣器持续响，故障恢复后关闭。按键事件也由 Monitor 输出约 250 ms 的短鸣，故障报警优先；同一个监测周期内的多个按键事件可能合并为一次短鸣。此主固件联动尚待上板验证。
@@ -35,7 +37,9 @@
 
 用户确认 ADC 独立测试通过后，主固件由 Sensor Task 独占 ADC1/PA5，以 100 ms 为周期轮询采样。初始化失败会记录错误并挂起该任务；读取失败时清除有效标志、保留上一次成功值并继续尝试。单次读取最多等待约 10 ms，使用 HAL 时基轮询；这段时间任务会占用 CPU，后续需要更高采样率或更严格实时性时再评估定时器和 DMA。当前没有滤波、物理量换算或故障报警，多个调试变量分别更新，不构成原子快照。
 
-CAN Task 独占 CAN1，使用 PA11/PA12、500 kbit/s，按 10 ms 周期轮询接收并每约 100 ms 尝试上报 ADC。CAN 初始化失败会记录阶段并挂起任务。具体帧格式、双向诊断和局限见 [CAN 协议说明](03-can-protocol.md)。
+CAN Task 独占 CAN1，使用 PA11/PA12、500 kbit/s，按 10 ms 周期轮询接收并每约 100 ms 尝试上报 ADC 和温度，每约 2 秒上报湿度。CAN 初始化失败会记录阶段并每秒重试。具体帧格式、双向诊断和局限见 [CAN 协议说明](03-can-protocol.md)。
+
+DHT11 Task 每约 2 秒采样一次，启动期间任务阻塞，随后用 DWT 周期计数器测量脉冲。读取单个位时短暂屏蔽中断，位间恢复；超时、校验或范围错误时标记无效并继续重试。采样短暂占用较高优先级 CPU；实际错误次数、中断延迟及 CAN 调度延迟仍需随负载变化持续评估。调试变量见 [DHT11 测试说明](../stm32/tests/hardware/dht11/README.md)。
 
 ## 监测任务
 

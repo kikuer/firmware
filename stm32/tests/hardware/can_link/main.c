@@ -18,7 +18,9 @@ static void fail(uint32_t stage)
     can_link_last_error = HAL_CAN_GetError(&can1);
     can_link_esr = CAN1->ESR;
     can_link_state = 2U;
-    for (;;) { }
+    for (;;)
+    {
+    }
 }
 
 static int send_frame(uint32_t id, const uint8_t data[8])
@@ -29,8 +31,8 @@ static int send_frame(uint32_t id, const uint8_t data[8])
     uint32_t shift;
     uint32_t status;
     tx.StdId = id;
-    tx.IDE = CAN_ID_STD;
-    tx.RTR = CAN_RTR_DATA;
+    tx.IDE = CAN_ID_STD;   //Identifier Extension
+    tx.RTR = CAN_RTR_DATA; //Remote Transmission Request
     tx.DLC = 8U;
     if (HAL_CAN_AddTxMessage(&can1, &tx, data, &mailbox) != HAL_OK)
     {
@@ -49,9 +51,18 @@ static int send_frame(uint32_t id, const uint8_t data[8])
             return 0;
         }
     }
-    shift = mailbox == CAN_TX_MAILBOX0 ? 0U : mailbox == CAN_TX_MAILBOX1 ? 8U : 16U;
-    status = CAN1->TSR;
-    CAN1->TSR = CAN_TSR_RQCP0 << shift;
+    shift = mailbox == CAN_TX_MAILBOX0 ? 0U : mailbox == CAN_TX_MAILBOX1 ? 8U
+                                                                         : 16U;
+    status = CAN1->TSR; //把当时的发送状态保存下来。
+
+    // RQCP0：bit 0
+    // RQCP1：bit 8
+    // RQCP2：bit 16
+
+    // CAN_TSR_RQCP0：一个位掩码常量，代表 TSR 寄存器的 RQCP0 位。
+    // RQCP0（Request Completed。）：TSR 寄存器中的一个硬件状态标志位。
+
+    CAN1->TSR = CAN_TSR_RQCP0 << shift; //清除刚刚发送完成的那个邮箱的完成标志。Transmit Status Register
     can_link_esr = CAN1->ESR;
     if ((status & (CAN_TSR_TXOK0 << shift)) == 0U)
     {
@@ -68,10 +79,11 @@ int main(void)
     CAN_FilterTypeDef filter = {0};
     CAN_RxHeaderTypeDef rx;
     uint8_t received[8];
-    uint8_t heartbeat[8] = {'S','T','M','3','2',0,0,0};
+    uint8_t heartbeat[8] = {'S', 'T', 'M', '3', '2', 0, 0, 0};
     uint32_t last_send;
     SystemCoreClockUpdate();
-    if (HAL_Init() != HAL_OK || HAL_InitTick(TICK_INT_PRIORITY) != HAL_OK) fail(1U);
+    if (HAL_Init() != HAL_OK || HAL_InitTick(TICK_INT_PRIORITY) != HAL_OK)
+        fail(1U);
     __HAL_RCC_GPIOA_CLK_ENABLE();
     gpio.Pin = GPIO_PIN_11;
     gpio.Mode = GPIO_MODE_AF_PP;
@@ -90,27 +102,33 @@ int main(void)
     can1.Init.TimeSeg1 = CAN_BS1_13TQ;
     can1.Init.TimeSeg2 = CAN_BS2_2TQ;
     can1.Init.AutoRetransmission = DISABLE;
-    if (HAL_CAN_Init(&can1) != HAL_OK) fail(2U);
-    filter.FilterBank = 0U;
+    if (HAL_CAN_Init(&can1) != HAL_OK)
+        fail(2U);
+    filter.FilterBank = 0U; //	使用过滤器组 0
     filter.FilterMode = CAN_FILTERMODE_IDMASK;
     filter.FilterScale = CAN_FILTERSCALE_32BIT;
     filter.FilterFIFOAssignment = CAN_FILTER_FIFO0;
     filter.FilterActivation = ENABLE;
-    filter.SlaveStartFilterBank = 14U;
-    if (HAL_CAN_ConfigFilter(&can1, &filter) != HAL_OK) fail(3U);
-    if (HAL_CAN_Start(&can1) != HAL_OK) fail(4U);
+    filter.SlaveStartFilterBank = 14U;  //	双 CAN 过滤器组的分界配置
+    if (HAL_CAN_ConfigFilter(&can1, &filter) != HAL_OK)
+        fail(3U);
+    if (HAL_CAN_Start(&can1) != HAL_OK)
+        fail(4U);
     can_link_state = 1U;
     last_send = HAL_GetTick() - 1000U;
     for (;;)
     {
         if (HAL_CAN_GetRxFifoFillLevel(&can1, CAN_RX_FIFO0) > 0U)
         {
-            if (HAL_CAN_GetRxMessage(&can1, CAN_RX_FIFO0, &rx, received) != HAL_OK) fail(5U);
+            if (HAL_CAN_GetRxMessage(&can1, CAN_RX_FIFO0, &rx, received) != HAL_OK)
+                fail(5U);
             if (rx.IDE == CAN_ID_STD && rx.RTR == CAN_RTR_DATA && rx.StdId == 0x7E1U && rx.DLC == 8U)
             {
                 ++can_link_rx_count;
-                for (unsigned i = 0U; i < 8U; ++i) can_link_last_data[i] = received[i];
-                if (send_frame(0x7E2U, received)) ++can_link_reply_ok;
+                for (unsigned i = 0U; i < 8U; ++i)
+                    can_link_last_data[i] = received[i];
+                if (send_frame(0x7E2U, received))
+                    ++can_link_reply_ok;
             }
         }
         if ((uint32_t)(HAL_GetTick() - last_send) >= 1000U)

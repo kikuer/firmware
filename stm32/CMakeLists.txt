@@ -27,7 +27,7 @@ add_library(industrial_freertos STATIC
     App/task_monitor.c)
 target_include_directories(industrial_freertos PUBLIC
     FreeRTOS FreeRTOS/Kernel/include
-    FreeRTOS/Kernel/portable/GCC/ARM_CM4F App Drivers/BSP/LED Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/ADC)
+    FreeRTOS/Kernel/portable/GCC/ARM_CM4F App Drivers/BSP/LED Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/ADC Drivers/BSP/DHT11)
 target_compile_features(industrial_freertos PUBLIC c_std_11)
 target_compile_options(industrial_freertos PUBLIC
     -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
@@ -52,10 +52,10 @@ set(STM32_PLATFORM_SOURCES
 set(STM32_PLATFORM_INCLUDES
     Core/Inc ${HAL_DIR}/Inc ${HAL_DIR}/Inc/Legacy
     Drivers/CMSIS/Include Drivers/CMSIS/Device/ST/STM32F4xx/Include
-    Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/LED Drivers/BSP/ADC)
+    Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/LED Drivers/BSP/ADC Drivers/BSP/DHT11)
 
 add_executable(industrial_device.elf
-    Core/Src/main.c App/can_service.c Drivers/BSP/LED/led.c Drivers/BSP/BEEP/beep.c Drivers/BSP/ADC/sensor_adc.c
+    Core/Src/main.c App/can_service.c Drivers/BSP/LED/led.c Drivers/BSP/BEEP/beep.c Drivers/BSP/ADC/sensor_adc.c Drivers/BSP/DHT11/dht11.c
     Drivers/BSP/KEY/key.c Drivers/BSP/KEY/key_debounce.c
     ${HAL_DIR}/Src/stm32f4xx_hal_adc.c ${HAL_DIR}/Src/stm32f4xx_hal_adc_ex.c ${HAL_DIR}/Src/stm32f4xx_hal_can.c
     ${STM32_PLATFORM_SOURCES})
@@ -146,6 +146,55 @@ set_property(TARGET can_link_test.elf APPEND PROPERTY LINK_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld")
 
 find_program(ARM_OBJCOPY arm-none-eabi-objcopy REQUIRED)
+
+function(add_peripheral_test name source)
+    add_executable(${name}.elf EXCLUDE_FROM_ALL tests/hardware/peripherals/${source}.c ${STM32_PLATFORM_SOURCES} ${ARGN})
+    target_include_directories(${name}.elf PRIVATE ${STM32_PLATFORM_INCLUDES})
+    target_compile_definitions(${name}.elf PRIVATE USE_HAL_DRIVER STM32F407xx)
+    target_compile_options(${name}.elf PRIVATE -Wall -Wextra -ffunction-sections -fdata-sections
+        -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
+    target_link_options(${name}.elf PRIVATE -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld" --specs=nano.specs --specs=nosys.specs
+        -Wl,--gc-sections "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/${name}.map")
+    set_property(TARGET ${name}.elf APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld")
+    add_custom_command(TARGET ${name}.elf POST_BUILD
+        COMMAND ${ARM_OBJCOPY} -O ihex ${name}.elf ${name}.hex
+        COMMAND ${ARM_OBJCOPY} -O binary ${name}.elf ${name}.bin
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR} VERBATIM)
+endfunction()
+
+add_peripheral_test(spi_test spi ${HAL_DIR}/Src/stm32f4xx_hal_spi.c)
+target_compile_definitions(spi_test.elf PRIVATE HAL_SPI_MODULE_ENABLED)
+add_peripheral_test(i2c_test i2c ${HAL_DIR}/Src/stm32f4xx_hal_i2c.c)
+target_compile_definitions(i2c_test.elf PRIVATE HAL_I2C_MODULE_ENABLED)
+add_peripheral_test(dma_test dma)
+add_peripheral_test(pwm_test pwm)
+add_peripheral_test(timer_irq_test timer_irq)
+add_peripheral_test(exti_test exti)
+add_peripheral_test(watchdog_test watchdog)
+foreach(serial_kind IN ITEMS uart rs232 rs485)
+    add_peripheral_test(${serial_kind}_test serial ${HAL_DIR}/Src/stm32f4xx_hal_uart.c)
+    string(TOUPPER "${serial_kind}" serial_kind_upper)
+    target_compile_definitions(${serial_kind}_test.elf PRIVATE HAL_UART_MODULE_ENABLED SERIAL_${serial_kind_upper})
+endforeach()
+
+add_executable(dht11_test.elf EXCLUDE_FROM_ALL
+    tests/hardware/dht11/main.c Drivers/BSP/DHT11/dht11.c ${STM32_PLATFORM_SOURCES})
+target_include_directories(dht11_test.elf PRIVATE ${STM32_PLATFORM_INCLUDES})
+target_compile_definitions(dht11_test.elf PRIVATE USE_HAL_DRIVER STM32F407xx)
+target_compile_options(dht11_test.elf PRIVATE -Wall -Wextra -ffunction-sections -fdata-sections
+    -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
+target_link_options(dht11_test.elf PRIVATE
+    -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+    "-T${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld"
+    --specs=nano.specs --specs=nosys.specs
+    -Wl,--gc-sections "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/dht11_test.map")
+set_property(TARGET dht11_test.elf APPEND PROPERTY LINK_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld")
+add_custom_command(TARGET dht11_test.elf POST_BUILD
+    COMMAND ${ARM_OBJCOPY} -O ihex dht11_test.elf dht11_test.hex
+    COMMAND ${ARM_OBJCOPY} -O binary dht11_test.elf dht11_test.bin
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR} VERBATIM)
 add_custom_command(TARGET industrial_device.elf POST_BUILD
     COMMAND ${ARM_OBJCOPY} -O ihex industrial_device.elf industrial_device.hex
     COMMAND ${ARM_OBJCOPY} -O binary industrial_device.elf industrial_device.bin

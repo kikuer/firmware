@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('industrial_device', 'beep_test', 'key_test', 'adc_test', 'can_loopback_test', 'can_link_test')]
+    [ValidateSet('industrial_device', 'beep_test', 'key_test', 'adc_test', 'can_loopback_test', 'can_link_test', 'dht11_test', 'uart_test', 'rs232_test', 'rs485_test', 'spi_test', 'i2c_test', 'pwm_test', 'dma_test', 'timer_irq_test', 'exti_test', 'watchdog_test')]
     [string]$Target = 'industrial_device'
 )
 

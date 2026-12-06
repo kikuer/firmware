@@ -4,6 +4,7 @@
 #include "key.h"
 #include "key_debounce.h"
 #include "sensor_adc.h"
+#include "dht11.h"
 #include "can_service.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -13,6 +14,7 @@
 #define KEY_TASK_STACK_WORDS 256U
 #define SENSOR_TASK_STACK_WORDS 256U
 #define CAN_TASK_STACK_WORDS 256U
+#define DHT_TASK_STACK_WORDS 256U
 #define LED_TASK_PRIORITY 1U
 #define MONITOR_TASK_PRIORITY 2U
 #define MONITOR_PERIOD_MS 250U
@@ -35,6 +37,9 @@ volatile uint32_t freertos_adc_valid;
 volatile uint32_t freertos_adc_success_count;
 volatile uint32_t freertos_adc_error_count;
 volatile sensor_adc_status_t freertos_adc_status = SENSOR_ADC_INIT_ERROR;
+volatile dht11_status_t freertos_dht_status;
+volatile uint32_t freertos_dht_valid, freertos_dht_success_count, freertos_dht_error_count;
+volatile uint32_t freertos_dht_temperature_tenths, freertos_dht_humidity_tenths;
 
 static StaticTask_t led0_tcb, led1_tcb, monitor_tcb, key_tcb, sensor_tcb, can_tcb;
 static StackType_t led0_stack[LED_TASK_STACK_WORDS];
@@ -43,20 +48,60 @@ static StackType_t monitor_stack[MONITOR_STACK_WORDS];
 static StackType_t key_stack[KEY_TASK_STACK_WORDS];
 static StackType_t sensor_stack[SENSOR_TASK_STACK_WORDS];
 static StackType_t can_stack[CAN_TASK_STACK_WORDS];
+static StaticTask_t dht_tcb;
+static StackType_t dht_stack[DHT_TASK_STACK_WORDS];
+
+static void dht_task(void *argument)
+{
+    (void)argument;
+    freertos_dht_status = dht11_init();
+    if (freertos_dht_status != DHT11_OK) {
+        ++freertos_dht_error_count;
+        for (;;) vTaskSuspend(NULL);
+    }
+    vTaskDelay(pdMS_TO_TICKS(2000U));
+    for (;;) {
+        uint8_t raw[5];
+        dht11_start();
+        vTaskDelay(pdMS_TO_TICKS(25U));
+        dht11_status_t status = dht11_finish(raw);
+        if (status == DHT11_OK && (raw[0] > 100U || (raw[0] == 100U && raw[1] != 0U) ||
+                                   raw[1] > 9U || raw[2] > 80U || raw[3] > 9U)) {
+            status = DHT11_RANGE_ERROR;
+        }
+        taskENTER_CRITICAL();
+        freertos_dht_status = status;
+        if (status == DHT11_OK) {
+            freertos_dht_humidity_tenths = raw[0] * 10U + raw[1];
+            freertos_dht_temperature_tenths = raw[2] * 10U + raw[3];
+            freertos_dht_valid = 1U;
+            ++freertos_dht_success_count;
+        } else {
+            freertos_dht_valid = 0U;
+            ++freertos_dht_error_count;
+        }
+        taskEXIT_CRITICAL();
+        vTaskDelay(pdMS_TO_TICKS(2000U));
+    }
+}
 
 static void can_task(void *argument)
 {
     TickType_t last_wake = xTaskGetTickCount();
     (void)argument;
-    if (!can_service_init()) for (;;) vTaskSuspend(NULL);
+    while (!can_service_init()) vTaskDelay(pdMS_TO_TICKS(1000U));
+    last_wake = xTaskGetTickCount();
     for (;;)
     {
-        uint32_t raw, valid;
-        taskENTER_CRITICAL();
+        uint32_t raw, valid, dht_valid, temperature, humidity;
+        taskENTER_CRITICAL(); //进入临界区读取 ADC 数据
         raw = freertos_adc_raw;
         valid = freertos_adc_valid;
+        dht_valid = freertos_dht_valid;
+        temperature = freertos_dht_temperature_tenths;
+        humidity = freertos_dht_humidity_tenths;
         taskEXIT_CRITICAL();
-        can_service_poll((uint16_t)raw, valid);
+        can_service_poll((uint16_t)raw, valid, (uint16_t)temperature, (uint16_t)humidity, dht_valid);
         (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(CAN_POLL_PERIOD_MS));
     }
 }
@@ -191,6 +236,9 @@ void freertos_app_start(void)
     configASSERT(task != NULL);
     task = xTaskCreateStatic(can_task, "can", CAN_TASK_STACK_WORDS,
                              NULL, LED_TASK_PRIORITY, can_stack, &can_tcb);
+    configASSERT(task != NULL);
+    task = xTaskCreateStatic(dht_task, "dht11", DHT_TASK_STACK_WORDS,
+                             NULL, 3U, dht_stack, &dht_tcb);
     configASSERT(task != NULL);
     vTaskStartScheduler();
     freertos_assert_failed(__FILE__, __LINE__);
