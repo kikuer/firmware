@@ -1,5 +1,7 @@
 # 按键独立硬件测试
 
+> 已安装 Bootloader 的开发板：下文独立固件下载会覆盖 Bootloader；运行 flash.ps1 时须添加 `-ReplaceBootloader`，测试后按 [升级说明](../../../../docs/08-firmware-upgrade.md)恢复。
+
 使用 `D:\stm\workspace\key` 的四个按键和电平设置：
 
 | 按键 | 引脚 | 输入配置 | 按下电平 | 按下后 LED 显示 |

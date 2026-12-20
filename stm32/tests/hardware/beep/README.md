@@ -1,5 +1,7 @@
 # 蜂鸣器独立硬件测试
 
+> 已安装 Bootloader 的开发板：下文独立固件下载会覆盖 Bootloader；运行 flash.ps1 时须添加 `-ReplaceBootloader`，测试后按 [升级说明](../../../../docs/08-firmware-upgrade.md)恢复。
+
 本测试使用项目的 `Drivers/BSP/BEEP` 驱动和同一套 CMake、Ninja、ARM GCC、OpenOCD 工具链，单独构建测试固件，不启动 FreeRTOS 或主项目 LED 任务。参考工程 `D:\stm\workspace\beep` 将蜂鸣器连接至 **PF8**，使用推挽输出并在初始化时设为低电平。用户已确认测试现象为短响、长停，即高电平响。
 
 测试通电复位后先输出低电平约 2 秒，之后循环输出高电平约 0.5 秒、低电平约 1.5 秒：

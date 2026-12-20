@@ -3,6 +3,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 project(industrial_stm32_freertos C ASM)
+option(INDUSTRIAL_ENABLE_RS232 "Enable the board RS-232 port after wiring and loopback verification" OFF)
+option(INDUSTRIAL_ENABLE_RS485 "Enable the board RS-485 port after wiring and loopback verification" OFF)
+option(INDUSTRIAL_BOOT_APP "Link the main application for the experimental bootloader" OFF)
 
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja")
     message(FATAL_ERROR "STM32 firmware requires the Ninja generator. Use stm32/build.ps1.")
@@ -24,10 +27,10 @@ add_library(industrial_freertos STATIC
     FreeRTOS/Kernel/portable/GCC/ARM_CM4F/port.c
     App/freertos_app.c
     App/freertos_hooks.c
-    App/task_monitor.c)
+    App/task_monitor.c App/display_task.c)
 target_include_directories(industrial_freertos PUBLIC
     FreeRTOS FreeRTOS/Kernel/include
-    FreeRTOS/Kernel/portable/GCC/ARM_CM4F App Drivers/BSP/LED Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/ADC Drivers/BSP/DHT11)
+    FreeRTOS/Kernel/portable/GCC/ARM_CM4F App Drivers/BSP/LED Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/ADC Drivers/BSP/DHT11 Drivers/BSP/LCD)
 target_compile_features(industrial_freertos PUBLIC c_std_11)
 target_compile_options(industrial_freertos PUBLIC
     -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
@@ -52,23 +55,31 @@ set(STM32_PLATFORM_SOURCES
 set(STM32_PLATFORM_INCLUDES
     Core/Inc ${HAL_DIR}/Inc ${HAL_DIR}/Inc/Legacy
     Drivers/CMSIS/Include Drivers/CMSIS/Device/ST/STM32F4xx/Include
-    Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/LED Drivers/BSP/ADC Drivers/BSP/DHT11)
+    Drivers/BSP/BEEP Drivers/BSP/KEY Drivers/BSP/LED Drivers/BSP/ADC Drivers/BSP/DHT11 Drivers/BSP/LCD)
 
 add_executable(industrial_device.elf
-    Core/Src/main.c App/can_service.c Drivers/BSP/LED/led.c Drivers/BSP/BEEP/beep.c Drivers/BSP/ADC/sensor_adc.c Drivers/BSP/DHT11/dht11.c
+    Core/Src/main.c Core/Src/runtime_stats.c App/can_service.c App/board_reliability.c App/board_diagnostics.c App/board_serial.c App/industrial_service.c App/health_logic.c App/parameter_store.c App/telemetry_schedule.c Drivers/BSP/LED/led.c Drivers/BSP/BEEP/beep.c Drivers/BSP/ADC/sensor_adc.c Drivers/BSP/DHT11/dht11.c Drivers/BSP/LCD/lcd.c
     Drivers/BSP/KEY/key.c Drivers/BSP/KEY/key_debounce.c
     ${HAL_DIR}/Src/stm32f4xx_hal_adc.c ${HAL_DIR}/Src/stm32f4xx_hal_adc_ex.c ${HAL_DIR}/Src/stm32f4xx_hal_can.c
+    ${HAL_DIR}/Src/stm32f4xx_hal_spi.c ${HAL_DIR}/Src/stm32f4xx_hal_i2c.c ${HAL_DIR}/Src/stm32f4xx_hal_uart.c
     ${STM32_PLATFORM_SOURCES})
 target_include_directories(industrial_device.elf PRIVATE ${STM32_PLATFORM_INCLUDES})
-target_compile_definitions(industrial_device.elf PRIVATE USE_HAL_DRIVER STM32F407xx)
+target_compile_definitions(industrial_device.elf PRIVATE USE_HAL_DRIVER STM32F407xx HAL_SPI_MODULE_ENABLED HAL_I2C_MODULE_ENABLED HAL_UART_MODULE_ENABLED
+    BOARD_RS232_ENABLE=$<BOOL:${INDUSTRIAL_ENABLE_RS232}> BOARD_RS485_ENABLE=$<BOOL:${INDUSTRIAL_ENABLE_RS485}>)
 target_compile_options(industrial_device.elf PRIVATE -Wall -Wextra -ffunction-sections -fdata-sections)
 target_link_libraries(industrial_device.elf PRIVATE industrial_freertos)
+if(INDUSTRIAL_BOOT_APP)
+    set(INDUSTRIAL_APP_LINKER "${CMAKE_CURRENT_SOURCE_DIR}/Bootloader/app_flash.ld")
+    target_compile_definitions(industrial_device.elf PRIVATE USER_VECT_TAB_ADDRESS VECT_TAB_OFFSET=0x20000U BOOTLOADER_APP=1)
+else()
+    set(INDUSTRIAL_APP_LINKER "${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld")
+endif()
 target_link_options(industrial_device.elf PRIVATE
-    "-T${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld"
+    "-T${INDUSTRIAL_APP_LINKER}"
     --specs=nano.specs --specs=nosys.specs
     -Wl,--gc-sections "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/industrial_device.map")
 set_property(TARGET industrial_device.elf APPEND PROPERTY LINK_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/STM32F407ZGTX_FLASH.ld")
+    "${INDUSTRIAL_APP_LINKER}")
 
 # Standalone hardware tests are built only when selected explicitly.
 add_executable(beep_test.elf EXCLUDE_FROM_ALL
@@ -147,6 +158,21 @@ set_property(TARGET can_link_test.elf APPEND PROPERTY LINK_DEPENDS
 
 find_program(ARM_OBJCOPY arm-none-eabi-objcopy REQUIRED)
 
+add_executable(bootloader.elf EXCLUDE_FROM_ALL
+    Bootloader/main.c Bootloader/update_core.c ${HAL_DIR}/Src/stm32f4xx_hal_can.c ${STM32_PLATFORM_SOURCES})
+target_include_directories(bootloader.elf PRIVATE ${STM32_PLATFORM_INCLUDES} Bootloader)
+target_compile_definitions(bootloader.elf PRIVATE USE_HAL_DRIVER STM32F407xx)
+target_compile_options(bootloader.elf PRIVATE -Wall -Wextra -ffunction-sections -fdata-sections
+    -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
+target_link_options(bootloader.elf PRIVATE -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+    "-T${CMAKE_CURRENT_SOURCE_DIR}/Bootloader/boot_flash.ld" --specs=nano.specs --specs=nosys.specs
+    -Wl,--gc-sections "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/bootloader.map")
+set_property(TARGET bootloader.elf APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Bootloader/boot_flash.ld")
+add_custom_command(TARGET bootloader.elf POST_BUILD
+    COMMAND ${ARM_OBJCOPY} -O ihex bootloader.elf bootloader.hex
+    COMMAND ${ARM_OBJCOPY} -O binary bootloader.elf bootloader.bin
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR} VERBATIM)
+
 function(add_peripheral_test name source)
     add_executable(${name}.elf EXCLUDE_FROM_ALL tests/hardware/peripherals/${source}.c ${STM32_PLATFORM_SOURCES} ${ARGN})
     target_include_directories(${name}.elf PRIVATE ${STM32_PLATFORM_INCLUDES})
@@ -162,6 +188,8 @@ function(add_peripheral_test name source)
         COMMAND ${ARM_OBJCOPY} -O binary ${name}.elf ${name}.bin
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR} VERBATIM)
 endfunction()
+
+add_peripheral_test(lcd_test ../lcd/main Drivers/BSP/LCD/lcd.c)
 
 add_peripheral_test(spi_test spi ${HAL_DIR}/Src/stm32f4xx_hal_spi.c)
 target_compile_definitions(spi_test.elf PRIVATE HAL_SPI_MODULE_ENABLED)

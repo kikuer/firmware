@@ -1,0 +1,16 @@
+2026-12-20T05:34:35Z SUPERVISOR started
+2026-12-20T05:34:35Z SUPERVISOR starting can_watch
+Monitoring can0; telemetry and diagnostic timeout 3 s
+2026-12-20T05:34:35Z ONLINE: telemetry and diagnostic replies received
+2026-12-20T05:34:35Z MCU_CAN_DIAG tx_expired=0 rx_errors=0 bus_off_count=0 bus_off=0
+2026-12-20T05:34:36Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T05:34:36Z DHT_STATUS status=0 no_response=0 timing=0 checksum=0
+2026-12-20T05:35:24Z SUMMARY state=online telemetry=489 sent=49 replies=49 timeouts=0 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=2 reordered=0 heartbeat_tx=49 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=106 rss_kib=4 peak_rss_kib=1852 fault_mask=0 mcu_cpu_permille=73 mcu_stack_min_words=109 mcu_tasks=11 mcu_tx_rejected=0 mcu_tx_expired=0 mcu_rx_errors=0 mcu_bus_off=0 adc=3803 temperature_c=26.9 humidity_percent=32.2
+2026-12-20T05:35:24Z SUPERVISOR stopped
+2026-12-20T05:35:31Z SUPERVISOR started
+2026-12-20T05:35:31Z SUPERVISOR starting can_watch
+Monitoring can0; telemetry and diagnostic timeout 3 s
+2026-12-20T05:35:31Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T05:35:31Z ONLINE: telemetry and diagnostic replies received
+2026-12-20T05:35:31Z DHT_STATUS status=0 no_response=0 timing=0 checksum=0
+2026-12-20T05:35:32Z MCU_CAN_DIAG tx_expired=12 rx_errors=0 bus_off_count=0 bus_off=0

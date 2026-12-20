@@ -1,0 +1,11 @@
+Monitoring can0; telemetry and diagnostic timeout 3 s
+2026-12-20T04:35:02Z ONLINE: telemetry and diagnostic replies received
+2026-12-20T04:35:02Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T04:35:20Z DEVICE_ALARM mask=0x2 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T04:35:34Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T04:36:02Z SUMMARY state=online telemetry=600 sent=60 replies=60 timeouts=0 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=60 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=112 rss_kib=4 peak_rss_kib=1736 fault_mask=0 mcu_cpu_permille=77 mcu_stack_min_words=108 mcu_tasks=11 adc=3896 temperature_c=27.8 humidity_percent=34.3
+2026-12-20T04:37:02Z SUMMARY state=online telemetry=1199 sent=120 replies=119 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=120 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=227 rss_kib=4 peak_rss_kib=1736 fault_mask=0 mcu_cpu_permille=76 mcu_stack_min_words=108 mcu_tasks=11 adc=3872 temperature_c=27.7 humidity_percent=34.3
+2026-12-20T04:38:01Z DEVICE_ALARM mask=0x2 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T04:38:02Z SUMMARY state=online telemetry=1798 sent=180 replies=179 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=180 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=343 rss_kib=4 peak_rss_kib=1736 fault_mask=2 mcu_cpu_permille=76 mcu_stack_min_words=106 mcu_tasks=11 adc=3894 temperature_c=invalid humidity_percent=invalid
+2026-12-20T04:38:15Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T04:38:46Z SUMMARY state=online telemetry=2241 sent=225 replies=224 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=225 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=433 rss_kib=4 peak_rss_kib=1736 fault_mask=0 mcu_cpu_permille=69 mcu_stack_min_words=108 mcu_tasks=11 adc=3932 temperature_c=27.9 humidity_percent=33.3

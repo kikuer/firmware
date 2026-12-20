@@ -15,7 +15,11 @@
 | --- | --- |
 | `stm32/Core/Src/main.c` | HAL、时钟、LED 初始化，启动调度器 |
 | `stm32/Drivers/BSP/LED/led.c` | 封装 LED 引脚及极性 |
-| `stm32/App/freertos_app.c` | 静态创建 LED、Monitor、Key、Sensor、DHT11 和 CAN 任务 |
+| `stm32/App/freertos_app.c` | 静态创建 LED、Monitor、Key、Sensor、DHT11、CAN 和 Display 任务 |
+| `stm32/App/display_task.c` | 低优先级 LCD 页面及状态刷新 |
+| `stm32/App/board_diagnostics.c` | SPI、I²C 只读检查及 DMA 内存搬运自检 |
+| `stm32/App/board_reliability.c` | TIM3、KEY_UP 外部中断及独立看门狗 |
+| `stm32/App/board_serial.c` | UART、可选 RS-232/RS-485 的收发接口及状态 |
 | `stm32/App/can_service.c` | CAN1 轮询接收、ADC 和温湿度遥测发送及临时诊断回传 |
 | `stm32/App/task_monitor.c` | 不依赖硬件的任务进度监测逻辑 |
 | `stm32/App/freertos_hooks.c` | 断言和栈溢出调试钩子 |
@@ -29,6 +33,8 @@
 | `stm32/tests/hardware/adc/` | ADC 独立测试固件及脚本 |
 | `stm32/Drivers/BSP/DHT11/dht11.c` | DHT11 PG9 单总线驱动 |
 | `stm32/tests/hardware/dht11/` | DHT11 独立测试及观察变量说明 |
+| `stm32/Drivers/BSP/LCD/lcd.c` | 板载 FSMC 并口 LCD 识别、初始化和基本绘图 |
+| `stm32/tests/hardware/lcd/` | LCD 独立测试和主页面字段说明 |
 | `stm32/tests/hardware/can_loopback/` | CAN1 静默内部回环独立测试 |
 
 用户已确认 [蜂鸣器测试](../stm32/tests/hardware/beep/README.md)中短响、长停，对应 PF8 高电平响。主固件开机先设为低电平，Monitor 发现 LED0 或 LED1 任务超时时让蜂鸣器持续响，故障恢复后关闭。按键事件也由 Monitor 输出约 250 ms 的短鸣，故障报警优先；同一个监测周期内的多个按键事件可能合并为一次短鸣。此主固件联动尚待上板验证。
@@ -40,6 +46,23 @@
 CAN Task 独占 CAN1，使用 PA11/PA12、500 kbit/s，按 10 ms 周期轮询接收并每约 100 ms 尝试上报 ADC 和温度，每约 2 秒上报湿度。CAN 初始化失败会记录阶段并每秒重试。具体帧格式、双向诊断和局限见 [CAN 协议说明](03-can-protocol.md)。
 
 DHT11 Task 每约 2 秒采样一次，启动期间任务阻塞，随后用 DWT 周期计数器测量脉冲。读取单个位时短暂屏蔽中断，位间恢复；超时、校验或范围错误时标记无效并继续重试。采样短暂占用较高优先级 CPU；实际错误次数、中断延迟及 CAN 调度延迟仍需随负载变化持续评估。调试变量见 [DHT11 测试说明](../stm32/tests/hardware/dht11/README.md)。
+
+Display Task 使用最低优先级，每约 1 秒显示温湿度、ADC、CAN 控制器状态、监控故障、按键和 LED 状态、错误计数及运行时间。按 KEY_UP 切换主页面与板级诊断页面。画面字段、状态边界和引脚共用说明见 [LCD 测试说明](../stm32/tests/hardware/lcd/README.md)。屏幕识别失败时显示任务挂起，采样和 CAN 任务继续运行。
+
+## 外设集成
+
+红灯使用 TIM14_CH1/PF9 输出 1 kHz PWM，亮度设为 75%，仍按原来的 500 ms 翻转；`led0_set_brightness()` 可调整亮度。TIM3 以 10 Hz 计数，PA0 上升沿外部中断记录 KEY_UP 原始边沿，按键的消抖和页面切换仍由原来的 Key Task 处理，原始边沿数不等于消抖后的按键次数。
+
+启动时 DMA2 Stream 0 完成一次 64 字节内存搬运和比对；诊断任务每约 10 秒读取 SPI Flash 的 JEDEC ID 和 I²C EEPROM 当前地址的一个字节，不写存储器。DMA 此处用于自检，ADC 仍是轮询采样。可以通过 `board_spi_ok`、`board_i2c_ok`、`board_dma_ok`、各自的 `errors` 和 `board_diag_cycles` 查看结果。TIM6 继续作为 HAL 时基，TIM3、TIM14 和以上引脚已被主固件占用；扩展前需检查资源冲突。
+
+UART 使用 USART1 PA9/PA10，115200 8N1；接收由中断放入最多 63 字节的缓冲区。`board_serial_read()` 由单一消费者读取，`board_serial_write()` 显式发送最多 32 字节，不从中断调用。当前没有业务任务消费数据或自动回显，缓冲满后丢弃数据并累计 `dropped`，也不会主动发送。`board_serial_status` 中的 `ready` 只表示初始化成功，并不证明物理链路正常。
+
+RS-232（USART3 PB10/PB11）和 RS-485（USART2 PA2/PA3，PG8 方向控制）代码已接入，但因尚无对端，默认关闭。先按[外设测试说明](../stm32/tests/hardware/peripherals/README.md)检查跳线并验证独立收发，再按需启用。以下命令在 `stm32` 目录执行，构建选项会保留在 CMake 缓存中；关闭时将对应的 `ON` 改为 `OFF`：
+
+```powershell
+cmake -S . -B build '-DINDUSTRIAL_ENABLE_RS232=ON' '-DINDUSTRIAL_ENABLE_RS485=ON'
+.\build.ps1 -Target industrial_device
+```
 
 ## 监测任务
 
@@ -63,7 +86,7 @@ LED 任务每次完成一次 GPIO 翻转后分别增加自己的计数；Monitor
 | `freertos_adc_status` | 最近一次 ADC 初始化或读取状态，0 为成功；具体错误见 `sensor_adc.h` |
 | `freertos_adc_success_count`、`freertos_adc_error_count` | 成功采样次数、初始化或读取错误次数 |
 
-监测只说明任务代码有无更新计数，不验证 LED 电路或输出物理状态。若整个调度器、中断或 Monitor 自身停住，它无法自行报警；尚未实现独立看门狗、故障持久化或安全输出。断言和栈溢出处理目前关闭中断并停机供调试，复位后诊断变量默认不保留；这不是完整的工业故障处理方案。
+监测只说明任务代码有无更新计数，不验证 LED 电路或输出物理状态。独立看门狗由 Monitor 在 LED 任务计数、TIM3 和已初始化的 CAN 任务进度正常时喂狗；任务或定时器停滞后停止喂狗，约 8 秒后复位（实际时间受 LSI 频率影响）。CAN 链路离线本身不会阻止喂狗。调试器暂停时配置为暂停看门狗。`board_watchdog_reset` 记录本次启动是否由看门狗复位，`board_watchdog_feeds` 和 `board_watchdog_error` 辅助观察。若故障持续存在，可能反复复位；采样及其他外设未全部纳入喂狗条件。断言和栈溢出处理仍停机供调试，普通诊断变量复位后不保留，也未实现安全输出。[工业化能力](09-industrial-capabilities.md)说明心跳、参数、告警与运行统计。
 
 ## 内核与时基
 
@@ -90,10 +113,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 下载需要将 OpenOCD 加入 PATH，并连接参考工程使用的 CMSIS-DAP 调试器与开发板，确认 SWD、供电和复位线路正常。在同一目录执行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\flash.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\flash.ps1 -ReplaceBootloader
 ```
 
-下载脚本会先编译；编译成功后，使用目录下的 `openocd.cfg` 烧录 ELF、校验并复位运行。下载会擦写固件所占的 Flash 区域，请先保存板上需要保留的内容。配置沿用参考工程的 CMSIS-DAP、SWD 和复位设置；如果使用其他调试器或没有连接 NRST，需要根据实际接线调整 `openocd.cfg`。
+这是独立固件下载方式，会覆盖 Bootloader，脚本要求明确指定 `-ReplaceBootloader`。当前实验板已安装 Bootloader，日常更新请使用 [CAN 固件升级](08-firmware-upgrade.md)。下载脚本会先编译；编译成功后，使用目录下的 `openocd.cfg` 烧录 ELF、校验并复位运行。下载会擦写固件所占的 Flash 区域，请先保存板上需要保留的内容。配置沿用参考工程的 CMSIS-DAP、SWD 和复位设置；如果使用其他调试器或没有连接 NRST，需要根据实际接线调整 `openocd.cfg`。
 
 已用本机 Arm GCC 15.2.1 编译并链接完整 ELF，检查了 SVC、PendSV、SysTick 及 TIM6 中断符号与向量，并用 ARM 指令模拟器运行 `stm32/tests/task_monitor_test.c`，覆盖正常、超时、恢复和 tick 回绕。用户确认蜂鸣器、按键和 ADC 独立测试正常。2026-12-05 主固件上板短时观察到 ADC 成功计数由 20 增至 32、有效标志为 1、错误计数为 0，同时 LED 和 Monitor 计数增长；同日 CAN 主固件遥测和双板诊断往返也已短时验证，详见 [CAN 协议说明](03-can-protocol.md)。尚未完成长时间、异常恢复、采样精度与完整业务联动验证。
 
@@ -102,4 +125,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\flash.ps1
 1. 确认使用的就是参考工程对应的开发板和 LED 接线；下载 `industrial_device.elf` 或 HEX，并复位运行。
 2. 观察 LED0 约每 500 ms、LED1 约每 1000 ms 翻转；两灯初始应关闭。记录实测周期及误差。
 3. 在调试器的实时变量窗口观察两个 LED 计数和 Monitor 计数持续增长，正常时故障掩码为 0。普通断点暂停可能同时停止整个系统，不能据此判断单任务超时。
-4. 在不连接危险负载的测试固件中分别制造 LED 任务停滞及恢复，验证掩码设置、清除和检测时间；再检查 HAL 时基、栈余量及长时间运行。独立看门狗和故障记录应在后续阶段单独实现与测试。
+4. 在无危险负载的情况下验证异常恢复，并检查 HAL 时基、栈余量及长时间运行。已通过停用 TIM3 中断触发看门狗复位并恢复；其他故障场景与长期运行仍需继续验证。

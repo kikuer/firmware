@@ -1,0 +1,15 @@
+#!/bin/sh
+PIDFILE=/run/industrial-can-supervisor.pid
+SUPERVISOR=/root/industrial-device-system/industrial-supervisor.sh
+case "$1" in
+  start)
+    [ -x "$SUPERVISOR" ] || { echo 'industrial supervisor missing'; exit 1; }
+    start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$SUPERVISOR"
+    ;;
+  stop)
+    start-stop-daemon -K -q -p "$PIDFILE" || true
+    rm -f "$PIDFILE"
+    ;;
+  restart) "$0" stop; "$0" start ;;
+  *) echo "Usage: $0 {start|stop|restart}"; exit 2 ;;
+esac

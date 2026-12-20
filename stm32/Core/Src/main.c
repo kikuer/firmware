@@ -4,6 +4,7 @@
 #include "led.h"
 #include "beep.h"
 #include "key.h"
+#include "board_reliability.h"
 
 static void system_clock_config(void)
 {
@@ -34,8 +35,10 @@ int main(void)
     system_clock_config();
     configASSERT(HAL_InitTick(TICK_INT_PRIORITY) == HAL_OK);
     led_init();
+    led0_pwm_enable(75U);
     beep_init();
     key_init();
+    board_reliability_init();
     freertos_app_start();
     for (;;) { }
 }

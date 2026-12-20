@@ -6,6 +6,10 @@
 #include "sensor_adc.h"
 #include "dht11.h"
 #include "can_service.h"
+#include "display_task.h"
+#include "board_reliability.h"
+#include "board_diagnostics.h"
+#include "industrial_service.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -15,6 +19,8 @@
 #define SENSOR_TASK_STACK_WORDS 256U
 #define CAN_TASK_STACK_WORDS 256U
 #define DHT_TASK_STACK_WORDS 256U
+#define DISPLAY_TASK_STACK_WORDS 768U
+#define DIAGNOSTICS_TASK_STACK_WORDS 512U
 #define LED_TASK_PRIORITY 1U
 #define MONITOR_TASK_PRIORITY 2U
 #define MONITOR_PERIOD_MS 250U
@@ -40,6 +46,8 @@ volatile sensor_adc_status_t freertos_adc_status = SENSOR_ADC_INIT_ERROR;
 volatile dht11_status_t freertos_dht_status;
 volatile uint32_t freertos_dht_valid, freertos_dht_success_count, freertos_dht_error_count;
 volatile uint32_t freertos_dht_temperature_tenths, freertos_dht_humidity_tenths;
+volatile uint32_t freertos_dht_reason_counts[6];
+volatile uint32_t freertos_can_count;
 
 static StaticTask_t led0_tcb, led1_tcb, monitor_tcb, key_tcb, sensor_tcb, can_tcb;
 static StackType_t led0_stack[LED_TASK_STACK_WORDS];
@@ -50,6 +58,10 @@ static StackType_t sensor_stack[SENSOR_TASK_STACK_WORDS];
 static StackType_t can_stack[CAN_TASK_STACK_WORDS];
 static StaticTask_t dht_tcb;
 static StackType_t dht_stack[DHT_TASK_STACK_WORDS];
+static StaticTask_t display_tcb;
+static StackType_t display_stack[DISPLAY_TASK_STACK_WORDS];
+static StaticTask_t diagnostics_tcb;
+static StackType_t diagnostics_stack[DIAGNOSTICS_TASK_STACK_WORDS];
 
 static void dht_task(void *argument)
 {
@@ -57,6 +69,7 @@ static void dht_task(void *argument)
     freertos_dht_status = dht11_init();
     if (freertos_dht_status != DHT11_OK) {
         ++freertos_dht_error_count;
+        if ((unsigned)freertos_dht_status < 6U) ++freertos_dht_reason_counts[freertos_dht_status];
         for (;;) vTaskSuspend(NULL);
     }
     vTaskDelay(pdMS_TO_TICKS(2000U));
@@ -79,6 +92,7 @@ static void dht_task(void *argument)
         } else {
             freertos_dht_valid = 0U;
             ++freertos_dht_error_count;
+            if ((unsigned)status < 6U) ++freertos_dht_reason_counts[status];
         }
         taskEXIT_CRITICAL();
         vTaskDelay(pdMS_TO_TICKS(2000U));
@@ -102,6 +116,7 @@ static void can_task(void *argument)
         humidity = freertos_dht_humidity_tenths;
         taskEXIT_CRITICAL();
         can_service_poll((uint16_t)raw, valid, (uint16_t)temperature, (uint16_t)humidity, dht_valid);
+        ++freertos_can_count;
         (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(CAN_POLL_PERIOD_MS));
     }
 }
@@ -190,8 +205,13 @@ static void monitor_task(void *argument)
     TickType_t last_wake = xTaskGetTickCount();
     task_monitor_t monitor;
     uint32_t last_key_event_count = 0U;
+    uint32_t last_timer_ticks = board_timer_ticks;
+    uint32_t timer_stall_cycles = 0U;
+    uint32_t last_can_count = freertos_can_count;
+    TickType_t last_can_tick = last_wake;
     (void)argument;
     task_monitor_init(&monitor, (uint32_t)last_wake);
+    (void)board_watchdog_start();
     for (;;)
     {
         /* One aligned 32-bit writer per counter on this single-core MCU. */
@@ -199,6 +219,13 @@ static void monitor_task(void *argument)
                                                           (uint32_t)xTaskGetTickCount(), freertos_led0_count,
                                                           freertos_led1_count, pdMS_TO_TICKS(LED0_TIMEOUT_MS),
                                                           pdMS_TO_TICKS(LED1_TIMEOUT_MS));
+        if (board_timer_ticks == last_timer_ticks) ++timer_stall_cycles;
+        else timer_stall_cycles = 0U;
+        last_timer_ticks = board_timer_ticks;
+        if (freertos_can_count != last_can_count) { last_can_count = freertos_can_count; last_can_tick = xTaskGetTickCount(); }
+        if (freertos_monitor_fault_mask == 0U && timer_stall_cycles < 4U &&
+            (!can_service_ready || (TickType_t)(xTaskGetTickCount() - last_can_tick) < pdMS_TO_TICKS(3000U)))
+            board_watchdog_refresh();
         /* Only the monitor owns the buzzer: faults override the key chirp. */
         const uint32_t key_count = freertos_key_event_count;
         const uint32_t key_feedback = key_count != last_key_event_count;
@@ -239,6 +266,12 @@ void freertos_app_start(void)
     configASSERT(task != NULL);
     task = xTaskCreateStatic(dht_task, "dht11", DHT_TASK_STACK_WORDS,
                              NULL, 3U, dht_stack, &dht_tcb);
+    configASSERT(task != NULL);
+    task = xTaskCreateStatic(display_task, "display", DISPLAY_TASK_STACK_WORDS,
+                             NULL, 0U, display_stack, &display_tcb);
+    configASSERT(task != NULL);
+    task = xTaskCreateStatic(board_diagnostics_task, "diagnostics", DIAGNOSTICS_TASK_STACK_WORDS,
+                             NULL, 0U, diagnostics_stack, &diagnostics_tcb);
     configASSERT(task != NULL);
     vTaskStartScheduler();
     freertos_assert_failed(__FILE__, __LINE__);

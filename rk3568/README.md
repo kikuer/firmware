@@ -1,5 +1,7 @@
 # RK3568 SocketCAN 通信验证
 
+固件在线升级工具 `can_firmware_update` 的构建、操作与验证记录见 [Bootloader 与 CAN 固件升级](../docs/08-firmware-upgrade.md)。
+
 `src/can_link_check.cpp` 是基于 Linux SocketCAN 的 C++ 收发程序，使用现有 STM32 主固件的遥测和诊断帧，不会发送设备启停命令。
 
 - 接收 `0x101` 的 8 字节遥测，显示 ADC 原始值并统计帧数、序号跳变和重复帧。

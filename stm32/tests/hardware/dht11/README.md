@@ -1,5 +1,7 @@
 # DHT11 独立测试
 
+> 已安装 Bootloader 的开发板：下文独立固件下载会覆盖 Bootloader；运行 flash.ps1 时须添加 `-ReplaceBootloader`，测试后按 [升级说明](../../../../docs/08-firmware-upgrade.md)恢复。
+
 探索者 V3 的板载温湿度接口使用 PG9，该引脚也与摄像头的 OV_PWDN 共用。测试使用开漏方式读板载 DHT11；使用摄像头前须处理引脚冲突。
 
 在 `stm32` 目录执行 `./flash.ps1 -Target dht11_test` 会替换当前 STM32 主固件，重新烧录主固件使用 `./flash.ps1 -Target industrial_device`。上电 2 秒后首次读取，此后每约 2 秒读取一次。调试器可观察：

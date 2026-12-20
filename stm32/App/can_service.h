@@ -20,4 +20,5 @@ extern volatile uint32_t can_service_init_retries;
 extern volatile uint32_t can_service_bus_off;
 extern volatile uint32_t can_service_bus_off_count;
 extern volatile uint32_t can_service_bus_recovered_count;
+extern volatile uint32_t can_service_tx_expired;
 #endif

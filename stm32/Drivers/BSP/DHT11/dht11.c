@@ -29,8 +29,11 @@ dht11_status_t dht11_init(void)
         return DHT11_TIMEBASE_ERROR;
     }
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-    DWT->CYCCNT = 0;
-    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+    /* The scheduler may already use this free-running counter for statistics. */
+    if ((DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk) == 0U) {
+        DWT->CYCCNT = 0;
+        DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+    }
     start = DWT->CYCCNT;
     __NOP();
     __NOP();

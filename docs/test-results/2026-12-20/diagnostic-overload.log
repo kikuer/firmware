@@ -1,0 +1,13 @@
+2026-12-20T05:21:18Z SUPERVISOR started
+2026-12-20T05:21:18Z SUPERVISOR starting can_watch
+Monitoring can0; telemetry and diagnostic timeout 3 s
+2026-12-20T05:21:18Z ONLINE: telemetry and diagnostic replies received
+2026-12-20T05:21:18Z DEVICE_ALARM mask=0x0 temp_limit_tenths=350 timeout_seconds=5
+2026-12-20T05:21:19Z DHT_STATUS status=0 no_response=0 timing=0 checksum=0
+2026-12-20T05:22:18Z SUMMARY state=online telemetry=599 sent=60 replies=60 timeouts=0 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=60 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=122 rss_kib=4 peak_rss_kib=1844 fault_mask=0 mcu_cpu_permille=69 mcu_stack_min_words=108 mcu_tasks=11 mcu_tx_rejected=0 adc=3741 temperature_c=27.0 humidity_percent=32.0
+2026-12-20T05:23:18Z SUMMARY state=online telemetry=1198 sent=120 replies=120 timeouts=0 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=120 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=250 rss_kib=4 peak_rss_kib=1844 fault_mask=0 mcu_cpu_permille=72 mcu_stack_min_words=108 mcu_tasks=11 mcu_tx_rejected=0 adc=4023 temperature_c=27.0 humidity_percent=32.1
+2026-12-20T05:23:23Z MCU_TX_REJECTED count=584
+2026-12-20T05:23:24Z MCU_TX_REJECTED count=586
+2026-12-20T05:24:18Z SUMMARY state=online telemetry=1779 sent=180 replies=179 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=180 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=431 rss_kib=4 peak_rss_kib=1844 fault_mask=0 mcu_cpu_permille=74 mcu_stack_min_words=108 mcu_tasks=11 mcu_tx_rejected=586 adc=3963 temperature_c=26.9 humidity_percent=32.2
+2026-12-20T05:25:18Z SUMMARY state=online telemetry=2377 sent=240 replies=239 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=240 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=549 rss_kib=4 peak_rss_kib=1844 fault_mask=0 mcu_cpu_permille=68 mcu_stack_min_words=108 mcu_tasks=11 mcu_tx_rejected=586 adc=3889 temperature_c=26.9 humidity_percent=32.1
+2026-12-20T05:26:18Z SUMMARY state=online telemetry=2977 sent=300 replies=299 timeouts=1 send_errors=0 disconnects=0 recoveries=0 seq_gaps=0 duplicates=0 reordered=0 heartbeat_tx=300 heartbeat_errors=0 can_error_frames=0 bus_off=0 bus_restarted=0 cpu_ms=669 rss_kib=4 peak_rss_kib=1844 fault_mask=0 mcu_cpu_permille=73 mcu_stack_min_words=108 mcu_tasks=11 mcu_tx_rejected=586 adc=3786 temperature_c=26.9 humidity_percent=31.8

@@ -6,6 +6,8 @@
 /* Updated by the board clock initialization before the scheduler starts. */
 extern uint32_t SystemCoreClock;
 void freertos_assert_failed(const char *file, int line);
+void industrial_runtime_configure(void);
+uint32_t industrial_runtime_counter(void);
 
 #define configUSE_PREEMPTION                    1
 #define configUSE_TIME_SLICING                  1
@@ -30,7 +32,10 @@ void freertos_assert_failed(const char *file, int line);
 #define configUSE_COUNTING_SEMAPHORES           1
 #define configUSE_TASK_NOTIFICATIONS            1
 #define configUSE_TRACE_FACILITY                1
-#define configGENERATE_RUN_TIME_STATS           0
+#define configGENERATE_RUN_TIME_STATS           1
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS() industrial_runtime_configure()
+#define portGET_RUN_TIME_COUNTER_VALUE() industrial_runtime_counter()
+#define INCLUDE_xTaskGetIdleTaskHandle           1
 
 #define configUSE_TIMERS                        1
 #define configTIMER_TASK_PRIORITY              2

@@ -1,5 +1,7 @@
 # ADC1 / PA5 独立硬件测试
 
+> 已安装 Bootloader 的开发板：下文独立固件下载会覆盖 Bootloader；运行 flash.ps1 时须添加 `-ReplaceBootloader`，测试后按 [升级说明](../../../../docs/08-firmware-upgrade.md)恢复。
+
 参考 `D:\stm\workspace\adc`：STM32F407 的 **ADC1 通道 5 接 PA5**。测试使用 12 位单次软件触发、右对齐、约每 100 ms 采样一次；每次转换最多等待 10 ms，且记录转换错误。此阶段为轮询方式，还没有启用 DMA。相较参考工程的 3 个周期，测试使用 84 个 ADC 采样周期；能否充分稳定仍取决于实际信号源阻抗和电路。
 
 ## 编译和下载
