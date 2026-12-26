@@ -1,0 +1,10 @@
+# 新增教学内容保持 LF，避免 Windows 检出后破坏 WSL shell 脚本。
+/.gitattributes text eol=lf
+/.gitignore text eol=lf
+/README.md text eol=lf
+/labs/** text=auto eol=lf
+/third_party/canopen/** text=auto eol=lf
+/docs/13-can-learning-route.md text eol=lf
+/docs/test-results/2026-12-22/** text=auto eol=lf
+/docs/test-results/2026-12-24/** text=auto eol=lf
+/docs/test-results/2026-12-26/** text=auto eol=lf

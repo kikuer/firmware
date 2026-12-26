@@ -1,0 +1,21 @@
+# 本机编译产物和运行日志。
+/build/
+/logs/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/CTestTestfile.cmake
+**/DartConfiguration.tcl
+**/Testing/
+**/*.o
+**/*.o.d
+**/lib*.a
+/labs/can-basics/Makefile
+/labs/can-basics/can_demo
+/labs/can-basics/can_tx
+/labs/can-basics/can_rx
+/labs/can-basics/can_node
+/labs/can-basics/can_ping
+/labs/can-basics/can_payload_test
+/labs/canopen-basics/Makefile
+/labs/canopen-basics/canopen_node
