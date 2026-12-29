@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CANopen 知识手册与工程实践路线</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172033;--muted:#657089;--line:#e3e8f0;--blue:#315efb;--cyan:#0c9fbd;--green:#15966b;--amber:#bd7b16;--red:#c54c55;--soft:#f0f4ff;--shadow:0 12px 35px rgba(31,48,84,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:28px 22px 70px}.hero{background:linear-gradient(125deg,#152344,#234c91 58%,#087f9c);color:white;border-radius:24px;padding:42px 44px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"CANopen";position:absolute;right:28px;bottom:-26px;font-size:100px;font-weight:800;letter-spacing:-6px;color:#ffffff12}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b9d9ff}.hero h1{font-size:34px;line-height:1.25;margin:10px 0 14px}.hero p{max-width:760px;color:#dbe8ff;margin:0}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.pill{border:1px solid #ffffff42;border-radius:99px;padding:5px 11px;font-size:12px;color:#eaf2ff}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px;margin-top:24px}.toc{position:sticky;top:18px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow:auto}.toc strong{display:block;margin-bottom:10px}.toc a{display:block;color:#56627a;padding:5px 8px;border-radius:7px;font-size:13px}.toc a:hover{background:var(--soft);color:var(--blue)}main{min-width:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:18px;box-shadow:var(--shadow)}h2{font-size:24px;margin:0 0 15px;line-height:1.35}h3{font-size:18px;margin:24px 0 10px}h4{font-size:15px;margin:17px 0 7px}p{margin:8px 0 12px}.muted{color:var(--muted)}.lead{font-size:16px;color:#3c4961}.tag{display:inline-block;border-radius:99px;background:#edf2ff;color:#315efb;padding:3px 9px;font-size:12px;font-weight:650;margin-right:6px}.tag.green{background:#e8f7f0;color:#137b59}.tag.amber{background:#fff5e5;color:#9a6410}.callout{border-left:4px solid var(--blue);background:#f2f5ff;padding:13px 16px;border-radius:0 10px 10px 0;margin:14px 0}.callout.warn{border-color:var(--amber);background:#fff8eb}.callout.good{border-color:var(--green);background:#effaf5}table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fc;color:#47536b;font-weight:650}code{background:#f0f3f8;padding:2px 5px;border-radius:5px;color:#24375e;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}pre{background:#111b2e;color:#e5edff;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.65}pre code{background:none;color:inherit;padding:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fcfdff}.mini b{display:block;margin-bottom:4px}.mini p{font-size:13px;color:var(--muted);margin:0}.diagram{border:1px solid var(--line);border-radius:14px;padding:16px;background:linear-gradient(180deg,#fbfcff,#f6f8fc);margin:14px 0}.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.node{background:white;border:1px solid #cfd8eb;border-radius:10px;padding:11px 14px;text-align:center;min-width:130px;font-weight:650}.node small{display:block;color:var(--muted);font-weight:400;font-size:12px}.arrow{color:#8291ad;font-size:22px}.lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lane{border-radius:12px;padding:14px;background:#eef3ff;border:1px solid #dce5ff}.lane.rx{background:#ecf8f3;border-color:#d3eee1}.lane b{display:block}.timeline{border-left:2px solid #cfdaee;margin:12px 0 8px 9px;padding-left:20px}.step{position:relative;margin:0 0 15px}.step:before{content:"";position:absolute;left:-27px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:3px solid white;box-shadow:0 0 0 1px #cbd6eb}.step b{display:block}.kpi{font-size:27px;font-weight:750;color:var(--blue)}.checklist{list-style:none;padding:0}.checklist li{padding:7px 0;border-bottom:1px dashed var(--line)}.checklist li:before{content:"□";color:var(--green);font-weight:700;margin-right:10px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.small{font-size:12px;color:var(--muted)}.badge{font-size:11px;background:#eef2f7;color:#58657a;border-radius:5px;padding:3px 6px}.two-col{columns:2;column-gap:30px}.two-col li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:relative;top:auto;max-height:none}.hero{padding:30px 24px}.hero h1{font-size:28px}.card{padding:21px 18px}.grid,.lanes{grid-template-columns:1fr}.two-col{columns:1}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.hero,.card,.toc{box-shadow:none}.layout{display:block}.toc{display:none}.card{break-inside:avoid}.hero{border-radius:0}.footer{display:none}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="hero">
+ <div class="eyebrow">Engineering learning guide · 2026</div>
+ <h1>CANopen 知识手册<br>与工程实践路线</h1>
+ <p>从协议认知转向工程实现：整理已学知识，明确协议边界，规划 Linux / SocketCAN、STM32F407 与 RK3568 的分阶段实践，最终形成可演示、可抓包、可解释的 CANopen 项目。</p>
+ <div class="meta"><span class="pill">知识复盘 + 实践路线</span><span class="pill">Linux · STM32 · RK3568</span><span class="pill">CANopen CC / CiA 402</span></div>
+</header>
+<div class="layout">
+<nav class="toc"><strong>目录</strong>
+<a href="#overview">01 · 学习目标与现状</a><a href="#architecture">02 · CANopen 总体架构</a><a href="#basics">03 · 基础概念</a><a href="#communication">04 · 核心通信机制</a><a href="#od">05 · 对象字典与 EDS/DCF</a><a href="#pdo">06 · PDO 配置与映射</a><a href="#cia402">07 · CiA 402 电机控制</a><a href="#corrections">08 · 易混淆点校准</a><a href="#practice">09 · 后续实践计划</a><a href="#project">10 · 最终项目设计</a><a href="#tests">11 · 验收标准与测试</a><a href="#references">12 · 资料与工具</a>
+</nav>
+<main>
+<section class="card" id="overview"><h2>01 · 学习目标与当前进度</h2>
+<p class="lead">前期已经建立了 CANopen 的概念框架，但目前主要是“理论理解”，还不能等同于“已经实现 CANopen”。下一阶段要用实际报文、协议栈和测试用例把知识落地。</p>
+<div class="grid">
+<div class="mini"><div class="kpi">已覆盖</div><b>协议知识框架</b><p>CAN/CANopen、Node ID、COB-ID、OD、SDO、PDO、NMT、Heartbeat、EMCY、CiA 402、EDS/DCF。</p></div>
+<div class="mini"><div class="kpi">下一步</div><b>从 vcan 仿真开始</b><p>Linux SocketCAN + CANopenNode，先实现主从节点、SDO/PDO 和网络管理。</p></div>
+<div class="mini"><div class="kpi">已有基础</div><b>硬件与底层 CAN</b><p>STM32F407 与 RK3568 已完成基础 CAN 通信；Linux SocketCAN / vcan 也有实践基础。</p></div>
+<div class="mini"><div class="kpi">最终成果</div><b>可演示的工程项目</b><p>主站管理、从站对象字典、PDO 数据交换、心跳监控、异常处理和 CiA 402 控制流程。</p></div>
+</div>
+<div class="callout warn"><b>重要边界：</b>此前 STM32 与 RK3568 跑通的是 CAN 帧通信和自定义应用报文。除非已经实现 CANopen 协议栈、对象字典和对应服务，否则不能把那套自定义报文称为 CANopen。它是很好的底层基础，但还差协议层。</div>
+<p><b>学习原则：</b>不再按知识点无限扩张；每学一个机制，都要落到一条报文、一个程序模块、一项测试结果。</p>
+</section>
+
+<section class="card" id="architecture"><h2>02 · CANopen 总体架构</h2>
+<p>先把层次关系固定下来。CAN 是底层数据链路；CANopen 定义设备之间如何组织通信；CiA 402 则是在 CANopen 之上定义驱动器的标准化控制行为。</p>
+<div class="diagram">
+ <div class="flow"><div class="node">CiA 402<small>驱动器状态机、位置/速度/转矩模式</small></div><span class="arrow">↕</span><div class="node">CANopen 应用层<small>OD、SDO、PDO、NMT、SYNC、EMCY</small></div><span class="arrow">↕</span><div class="node">CAN 数据链路<small>CAN ID、仲裁、数据帧、错误检测</small></div></div>
+ <p class="small" style="text-align:center;margin:12px 0 0">物理层收发器、CAN 控制器和应用协议栈共同构成实际通信系统。</p>
+</div>
+<div class="grid">
+<div class="mini"><b>CAN 总线</b><p>负责帧传输、仲裁、错误检测。经典 CAN 数据区最多 8 字节。</p></div>
+<div class="mini"><b>CANopen</b><p>定义节点、对象字典、通信对象、网络管理与设备互操作方式。</p></div>
+<div class="mini"><b>CiA 402</b><p>定义驱动器对象、状态机、控制字/状态字和运动控制模式。</p></div>
+<div class="mini"><b>设备应用</b><p>真正执行电机电流环、速度环、位置环及安全逻辑的是驱动器应用。</p></div>
+</div>
+<div class="callout good"><b>一句话：</b>CAN 负责把帧送过去；CANopen 规定帧承载什么协议含义；CiA 402 规定驱动器如何响应控制目标。</div>
+</section>
+
+<section class="card" id="basics"><h2>03 · 基础概念</h2>
+<h3>3.1 Node ID、CAN ID、COB-ID</h3>
+<table><thead><tr><th>概念</th><th>含义</th><th>注意点</th></tr></thead><tbody>
+<tr><td>Node ID</td><td>CANopen 节点地址，常见有效范围 1～127。</td><td>0 通常用于 NMT 广播目标，不是普通设备节点地址。</td></tr>
+<tr><td>CAN ID</td><td>CAN 帧仲裁标识符。</td><td>决定总线仲裁优先级，也用于识别报文。</td></tr>
+<tr><td>COB-ID</td><td>CANopen 通信对象标识符，映射到 CAN 标识符及相关属性。</td><td>常见预定义连接集可由 Node ID 推导，但允许配置。</td></tr>
+</tbody></table>
+<h3>3.2 常见预定义连接集 CAN ID</h3>
+<table><thead><tr><th>通信对象</th><th>默认 CAN ID 计算</th><th>用途</th></tr></thead><tbody>
+<tr><td>NMT</td><td><code>0x000</code></td><td>网络管理命令</td></tr>
+<tr><td>SYNC</td><td><code>0x080</code></td><td>同步事件</td></tr>
+<tr><td>EMCY</td><td><code>0x080 + Node ID</code></td><td>紧急错误通知</td></tr>
+<tr><td>TPDO1 / RPDO1</td><td><code>0x180+N</code> / <code>0x200+N</code></td><td>过程数据</td></tr>
+<tr><td>TPDO2 / RPDO2</td><td><code>0x280+N</code> / <code>0x300+N</code></td><td>过程数据</td></tr>
+<tr><td>SDO 请求 / 响应</td><td><code>0x600+N</code> / <code>0x580+N</code></td><td>客户端请求、服务器响应</td></tr>
+<tr><td>Heartbeat</td><td><code>0x700+N</code></td><td>节点状态与存活监测</td></tr>
+</tbody></table>
+<p class="small">N 表示 Node ID。以上是经典预定义连接集的常见默认值，不代表所有设备都必须使用这些 ID；设备可通过配置改变通信参数。</p>
+<h3>3.3 CANopen 常见通信对象全景</h3>
+<div class="grid">
+<div class="mini"><b>NMT · 网络管理</b><p>控制节点进入 Pre-operational、Operational、Stopped 等状态。</p></div>
+<div class="mini"><b>SDO · 服务数据对象</b><p>按对象字典索引访问参数，典型为请求/响应。</p></div>
+<div class="mini"><b>PDO · 过程数据对象</b><p>高效传输映射好的实时过程数据，通常不需要逐项请求。</p></div>
+<div class="mini"><b>SYNC · 同步对象</b><p>为同步 PDO 和周期性应用提供共同时间基准。</p></div>
+<div class="mini"><b>Heartbeat · 心跳</b><p>生产者周期报告 NMT 状态，消费者监测超时。</p></div>
+<div class="mini"><b>EMCY · 紧急对象</b><p>设备发生错误时主动发送紧急错误信息。</p></div>
+</div>
+</section>
+
+<section class="card" id="communication"><h2>04 · 核心通信机制</h2>
+<h3>4.1 NMT：设备生命周期管理</h3>
+<p>四种主要状态：Initialization、Pre-operational、Operational、Stopped。</p>
+<div class="diagram"><div class="flow"><div class="node">Initialization<small>协议栈初始化</small></div><span class="arrow">→</span><div class="node">Pre-operational<small>可进行 SDO 配置</small></div><span class="arrow">→</span><div class="node">Operational<small>允许正常 PDO 通信</small></div></div><div class="flow" style="margin-top:12px"><div class="node">Stopped<small>停止常规 SDO/PDO 服务</small></div><span class="arrow">↔</span><div class="node">NMT Master<small>发送启动/停止/复位命令</small></div></div></div>
+<p>典型上电顺序：节点初始化 → 进入 Pre-operational → 主站通过 SDO 配置 → 主站发 NMT Start → 进入 Operational → PDO 正常交换。Operational 表示 CANopen 通信状态允许正常 PDO，并不等于电机已经使能或转动。</p>
+<h3>4.2 SDO：参数访问</h3>
+<p>通过 Index + Sub-index 访问对象字典。常见用途：读取设备信息、修改通信参数、配置运行模式、读写诊断参数。</p>
+<div class="diagram"><div class="flow"><div class="node">SDO Client<small>主站发起请求</small></div><span class="arrow">→</span><div class="node">SDO Server<small>从站访问对象字典</small></div><span class="arrow">→</span><div class="node">Response<small>返回结果或 Abort</small></div></div></div>
+<p>传输形式包括 expedited、segmented，CANopen 规范还定义 block transfer。实际先掌握常见 expedited 读写，再学习分段和块传输。SDO 不是高频过程数据的首选方式。</p>
+<h3>4.3 PDO：过程数据交换</h3>
+<div class="lanes"><div class="lane"><b>RPDO：节点接收</b><p>站在当前节点角度：接收其他节点发来的过程数据。</p><p class="small">例：驱动器接收 Controlword、Target velocity。</p></div><div class="lane rx"><b>TPDO：节点发送</b><p>站在当前节点角度：向其他节点发送过程数据。</p><p class="small">例：驱动器发送 Statusword、Velocity actual value。</p></div></div>
+<p>PDO 的数据内容由 Mapping 决定，触发方式由通信参数中的 Transmission Type 等决定。PDO 可以同步或异步传输，具体行为取决于配置。</p>
+<h3>4.4 Heartbeat：在线状态监测</h3>
+<p>Producer 周期发送当前 NMT 状态；Consumer 根据配置的超时时间判断心跳是否丢失。超时表示通信监测异常，不足以单独证明设备断电，也可能是总线、节点软件或报文丢失问题。</p>
+<h3>4.5 EMCY：紧急故障通知</h3>
+<p>典型经典 CANopen EMCY 数据区为 8 字节，包含 Emergency Error Code（2 字节）、Error Register（1 字节）和厂商自定义信息（5 字节）。EMCY 是故障通知，不是完整的故障处置流程。</p>
+<h3>4.6 SYNC：周期同步基准</h3>
+<p>SYNC 通常由同步生产者周期发送。配置为同步类型的 PDO 可围绕 SYNC 事件进行发送或更新。SYNC 不负责轨迹规划，也不自动保证系统实时性。</p>
+</section>
+
+<section class="card" id="od"><h2>05 · 对象字典、EDS 与 DCF</h2>
+<h3>5.1 对象字典 OD</h3>
+<p>对象字典是 CANopen 设备参数和应用数据的统一组织模型。每个对象通常由 Index（16 位）和 Sub-index（8 位）定位，并具有对象类型、数据类型、访问属性等信息。</p>
+<table><thead><tr><th>字段</th><th>作用</th><th>示例</th></tr></thead><tbody>
+<tr><td>Index</td><td>对象索引</td><td><code>0x6040</code></td></tr><tr><td>Sub-index</td><td>子索引</td><td><code>0x00</code></td></tr><tr><td>Data type</td><td>数据类型</td><td>UNSIGNED16、INTEGER32</td></tr><tr><td>Access</td><td>访问权限</td><td>ro、rw、wo</td></tr><tr><td>PDO mapping</td><td>是否允许 PDO 映射</td><td>可映射不代表已经映射</td></tr></tbody></table>
+<h3>5.2 常见对象字典区域</h3>
+<table><thead><tr><th>索引范围</th><th>常见内容</th></tr></thead><tbody><tr><td>0x1000–0x1FFF</td><td>通信与设备通用参数</td></tr><tr><td>0x2000–0x5FFF</td><td>厂商自定义对象等</td></tr><tr><td>0x6000–0x9FFF</td><td>标准化设备应用对象，例如 CiA 402 驱动器对象</td></tr></tbody></table>
+<h3>5.3 EDS 与 DCF</h3>
+<div class="grid"><div class="mini"><b>EDS · Electronic Data Sheet</b><p>电子数据表，描述设备对象字典、通信能力、参数属性等，相当于设备的机器可读说明书。</p></div><div class="mini"><b>DCF · Device Configuration File</b><p>设备配置文件，基于设备描述保存特定配置值和配置方案，可用于设备配置/工程部署。</p></div></div>
+<p>EDS 不会自动把配置写进设备。主站或配置工具需要根据 EDS/DCF，通过 SDO 或设备支持的配置机制实际下发参数。</p>
+</section>
+
+<section class="card" id="pdo"><h2>06 · PDO 配置与映射</h2>
+<h3>6.1 通信参数与映射参数</h3>
+<table><thead><tr><th>PDO</th><th>通信参数</th><th>映射参数</th></tr></thead><tbody>
+<tr><td>RPDO1</td><td><code>0x1400</code></td><td><code>0x1600</code></td></tr><tr><td>TPDO1</td><td><code>0x1800</code></td><td><code>0x1A00</code></td></tr><tr><td>RPDO2</td><td><code>0x1401</code></td><td><code>0x1601</code></td></tr><tr><td>TPDO2</td><td><code>0x1801</code></td><td><code>0x1A01</code></td></tr></tbody></table>
+<p>通信参数关注 COB-ID、Transmission Type、Inhibit Time、Event Timer 等；映射参数关注具体映射哪些对象、顺序和位长度。设备支持的子索引和可修改范围以 EDS/设备手册为准。</p>
+<h3>6.2 Mapping descriptor</h3>
+<p>一个映射项通常用 32 位值表达：高 16 位为 Index，中间 8 位为 Sub-index，低 8 位为映射长度（bit）。</p>
+<pre><code>31              16 15       8 7          0
++-----------------+----------+------------+
+|      Index      | Sub-index| Length(bit)|
++-----------------+----------+------------+
+
+0x60410010
+Index     = 0x6041
+Sub-index = 0x00
+Length    = 0x10 = 16 bit</code></pre>
+<p>例如把 Statusword（16 bit）、Velocity actual value（32 bit）、Error code（16 bit）映射到一个经典 CAN PDO，总长度为 64 bit，即 8 字节。</p>
+<h3>6.3 常见动态映射流程</h3>
+<div class="timeline"><div class="step"><b>1. 禁用对应 PDO</b><span class="muted">按设备规范将 COB-ID 设为无效。</span></div><div class="step"><b>2. 将 Mapping 数量设为 0</b><span class="muted">例如映射对象的 Sub-index 0。</span></div><div class="step"><b>3. 写入各映射项</b><span class="muted">逐项写入 Index、Sub-index、bit 长度组合。</span></div><div class="step"><b>4. 设置最终映射数量</b><span class="muted">提交映射项数量。</span></div><div class="step"><b>5. 重新启用 PDO 并验证</b><span class="muted">抓包检查 CAN ID、DLC、字段顺序和值。</span></div></div>
+<div class="callout warn">不是所有设备都支持动态 PDO Mapping。有些设备固定映射，或要求特定状态/配置条件；必须先查设备手册和 EDS，不能把通用流程当作所有产品的强制行为。</div>
+</section>
+
+<section class="card" id="cia402"><h2>07 · CiA 402：电机驱动器应用规范</h2>
+<p>CiA 402 建立在 CANopen 之上，定义驱动器对象、状态机和运动模式。CANopen 负责通信机制，CiA 402 规定驱动器如何解释这些对象并执行控制行为。</p>
+<h3>7.1 最重要的对象</h3>
+<table><thead><tr><th>Index</th><th>名称</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>0x6040</code></td><td>Controlword</td><td>控制状态机和模式相关动作</td></tr><tr><td><code>0x6041</code></td><td>Statusword</td><td>反馈驱动器状态</td></tr><tr><td><code>0x6060</code></td><td>Modes of operation</td><td>请求运行模式</td></tr><tr><td><code>0x6061</code></td><td>Modes of operation display</td><td>反馈当前运行模式</td></tr><tr><td><code>0x60FF</code></td><td>Target velocity</td><td>目标速度</td></tr><tr><td><code>0x606C</code></td><td>Velocity actual value</td><td>实际速度</td></tr><tr><td><code>0x607A</code></td><td>Target position</td><td>目标位置</td></tr><tr><td><code>0x6064</code></td><td>Position actual value</td><td>实际位置</td></tr><tr><td><code>0x6071</code></td><td>Target torque</td><td>目标转矩</td></tr><tr><td><code>0x6077</code></td><td>Torque actual value</td><td>实际转矩</td></tr><tr><td><code>0x6098</code></td><td>Homing method</td><td>回零方法</td></tr></tbody></table>
+<h3>7.2 状态机主路径</h3>
+<div class="diagram"><div class="flow"><div class="node">Switch on disabled</div><span class="arrow">→</span><div class="node">Ready to switch on</div><span class="arrow">→</span><div class="node">Switched on</div><span class="arrow">→</span><div class="node">Operation enabled</div></div><p class="small" style="text-align:center">实际还包含 Not ready、Quick stop active、Fault reaction active、Fault 等状态和其他转换路径。</p></div>
+<p>常见主路径控制字请求为 <code>0x0006 → 0x0007 → 0x000F</code>，分别对应 Shutdown、Switch on、Enable operation。它们是请求值，不是状态反馈。每一步都要读取 Statusword 验证状态转换。</p>
+<h3>7.3 Statusword 状态判断</h3>
+<p>常见状态判断使用掩码 <code>statusword &amp; 0x006F</code>，再与对应模式值比较：</p>
+<table><thead><tr><th>状态</th><th>掩码后常见值</th></tr></thead><tbody><tr><td>Not ready to switch on</td><td><code>0x0000</code></td></tr><tr><td>Switch on disabled</td><td><code>0x0040</code></td></tr><tr><td>Ready to switch on</td><td><code>0x0021</code></td></tr><tr><td>Switched on</td><td><code>0x0023</code></td></tr><tr><td>Operation enabled</td><td><code>0x0027</code></td></tr><tr><td>Quick stop active</td><td><code>0x0007</code></td></tr><tr><td>Fault reaction active</td><td><code>0x000F</code></td></tr><tr><td>Fault</td><td><code>0x0008</code></td></tr></tbody></table>
+<p class="small">这是常见 CiA 402 状态解码方式；实际设备的版本、状态位定义和厂商扩展应以其规范/手册为准。</p>
+<h3>7.4 常见运动模式</h3>
+<table><thead><tr><th>模式</th><th>模式值</th><th>控制目标</th><th>典型用途</th></tr></thead><tbody>
+<tr><td>Profile Position (PP)</td><td>1</td><td>目标位置</td><td>点到点定位</td></tr><tr><td>Profile Velocity (PV)</td><td>3</td><td>目标速度</td><td>驱动器按配置执行速度轨迹</td></tr><tr><td>Homing</td><td>6</td><td>参考位置</td><td>建立机械/应用坐标参考</td></tr><tr><td>Cyclic Synchronous Position (CSP)</td><td>8</td><td>周期目标位置</td><td>同步位置控制</td></tr><tr><td>Cyclic Synchronous Velocity (CSV)</td><td>9</td><td>周期目标速度</td><td>同步速度控制</td></tr><tr><td>Cyclic Synchronous Torque (CST)</td><td>10</td><td>周期目标转矩</td><td>同步转矩控制</td></tr></tbody></table>
+<p>PP/PV 通常由驱动器根据目标和配置执行运动；CSP/CSV/CST 由控制器按周期更新目标值，要求更严格的通信与实时调度。SYNC 可提供同步基准，但不能单独保证实时性。</p>
+<div class="callout">CiA 402 的 Operational 状态 ≠ 电机已使能；电机已使能 ≠ 电机正在转动。CANopen NMT 状态机与 CiA 402 驱动器状态机是两套不同层次的状态机。</div>
+</section>
+
+<section class="card" id="corrections"><h2>08 · 易混淆点校准</h2>
+<p>前面学习过程中有些内容被简化表达，这里统一校准，后续实践以本节为准。</p>
+<table><thead><tr><th>容易混淆的说法</th><th>准确理解</th></tr></thead><tbody>
+<tr><td>TPDO 就是主站发送</td><td>TPDO/RPDO 的方向站在对应节点角度：TPDO 是该节点发送，RPDO 是该节点接收。</td></tr>
+<tr><td>Operational 就是电机运行</td><td>它只是 NMT 通信状态；电机使能与运动由 CiA 402 和设备应用控制。</td></tr>
+<tr><td>Heartbeat 超时就代表设备断电</td><td>只能判断心跳监测超时，原因可能是掉电、总线故障、软件卡死或报文丢失。</td></tr>
+<tr><td>EMCY 就是故障处理</td><td>EMCY 是故障通知；停机、隔离、复位等处置由应用和安全策略决定。</td></tr>
+<tr><td>EDS 导入后设备自动完成配置</td><td>EDS 描述设备；配置工具/主站仍需实际下发参数并验证。</td></tr>
+<tr><td>PDOMapping=1 就表示已经映射</td><td>它通常表示对象允许 PDO 映射，不表示已被放进某个 PDO。</td></tr>
+<tr><td>PDO 总是 8 字节</td><td>经典 CAN PDO 数据长度最多 8 字节；实际 DLC 可小于 8。CANopen FD 另有扩展机制。</td></tr>
+<tr><td>发送 0x000F 就一定使能</td><td>Controlword 是请求；必须结合当前状态和 Statusword 确认转换是否成功。</td></tr>
+<tr><td>CANopen 就是 CiA 402</td><td>CiA 402 是 CANopen 驱动器应用规范之一；CANopen 还可用于其他设备类型。</td></tr>
+<tr><td>STM32 CAN 收发成功就是 CANopen 完成</td><td>还需要协议栈、对象字典、NMT/SDO/PDO 等服务和一致性测试。</td></tr>
+</tbody></table>
+</section>
+
+<section class="card" id="practice"><h2>09 · 后续实践计划：停止堆理论，按项目推进</h2>
+<p class="lead">建议采用“一个阶段、一个可运行成果、一个验收清单”的方式。前一阶段通过后再进入下一阶段，不需要并行铺开太多新概念。</p>
+<h3>阶段 A · Linux vcan 仿真与工具链（约 2–3 天）</h3><span class="tag green">第一优先级</span>
+<ul><li>创建两个虚拟 CAN 节点，配置 bitrate（vcan 本身不模拟真实物理层时序）。</li><li>使用 <code>candump</code>、<code>cansend</code>、<code>cangen</code> 熟悉收发与过滤。</li><li>Wireshark 打开 SocketCAN 接口或读取 pcap，识别 CAN ID、DLC、数据区。</li><li>复习 CAN RAW Socket 的发送、接收、poll、过滤器和错误处理。</li></ul>
+<pre><code># 创建 vcan0
+sudo modprobe vcan
+sudo ip link add dev vcan0 type vcan
+sudo ip link set vcan0 up
+
+# 终端 1：监听
+candump -tz -x vcan0
+
+# 终端 2：发送一帧测试数据
+cansend vcan0 123#1122334455667788</code></pre>
+<p><b>交付物：</b>一份 Linux CAN 收发 Demo、抓包文件和报文解析说明。注意：这一步是 CAN 底层练习，不是 CANopen 节点。</p>
+<h3>阶段 B · Linux CANopen 主站/从站仿真（约 1 周）</h3><span class="tag">核心阶段</span>
+<ul><li>选用 CANopenNode 作为协议栈学习对象，先理解其 CAN 接口、定时处理、对象字典和 NMT 状态机。</li><li>在 Linux 上编译运行两个节点，或先运行一个节点并用现成工具作为另一端。</li><li>实现/验证 Boot-up、NMT Start、Heartbeat。</li><li>完成 SDO 上传/下载：读取设备类型、写入一个可读写测试对象。</li><li>配置一个 TPDO 和一个 RPDO，验证映射数据。</li><li>故意制造错误：访问不存在对象、写入越界值、停止心跳生产者，观察返回和超时行为。</li></ul>
+<p><b>交付物：</b>可重复运行的双节点仿真工程；SDO/PDO/NMT/Heartbeat 测试记录；至少一份正常和一份异常 pcap。</p>
+<h3>阶段 C · STM32F407 从站移植（约 1–2 周）</h3><span class="tag">硬件实践</span>
+<ul><li>在现有 STM32F407 CAN 工程基础上接入 CANopenNode，不要重写一套协议栈。</li><li>适配 CAN 驱动收发接口、定时器节拍、临界区/中断与主循环处理。</li><li>建立最小对象字典：设备类型、错误寄存器、SDO 参数、PDO 过程数据。</li><li>实现 NMT、SDO Server、RPDO/TPDO、Heartbeat Producer、EMCY 基本路径。</li><li>用 RK3568 Linux 端或 USB-CAN 工具作为主站进行联调。</li></ul>
+<p><b>交付物：</b>STM32 能作为真实 CANopen 从站被主站发现/配置/读写/收发 PDO，并能通过抓包解释完整启动过程。</p>
+<h3>阶段 D · RK3568 Linux 主站联调（约 1 周）</h3><span class="tag">系统集成</span>
+<ul><li>将 Linux CANopen 主站与 STM32 从站接入实际 CAN 收发器和总线。</li><li>验证 Node ID、波特率、终端电阻、总线接线和错误计数。</li><li>实现设备启动顺序、SDO 配置、PDO 周期交换和 Heartbeat 超时处理。</li><li>设计断线恢复策略：节点重启、总线恢复、重新配置、应用状态同步。</li><li>记录 CPU 占用、报文周期、抖动和丢帧情况。</li></ul>
+<p><b>交付物：</b>RK3568 主站 + STM32 从站完整通信 Demo、部署说明、测试报告。</p>
+<h3>阶段 E · CiA 402 电机控制（约 1–2 周，取决于真实驱动器）</h3><span class="tag amber">需要设备支持</span>
+<ul><li>优先找一台明确支持 CiA 402 的驱动器，并取得对应 EDS、手册和 PDO 配置说明。</li><li>先读 0x6041、0x6061、0x1000 等对象，确认设备身份、模式与状态。</li><li>完成状态机使能流程：Shutdown → Switch on → Enable operation，每步检查 Statusword。</li><li>先做 Profile Velocity 或 Profile Position，验证目标值、实际值和停止流程。</li><li>再视设备支持情况做 Homing、CSP/CSV/CST；不要把所有模式都当作首轮必做。</li><li>故障场景测试：Fault、Fault Reset、Heartbeat timeout、EMCY。</li></ul>
+<p><b>交付物：</b>真实驱动器可被主站控制，能演示状态读取、使能、目标值下发、反馈和故障处理。没有真实 CiA 402 驱动器时，可先做协议级模拟，但要明确标注为模拟节点。</p>
+<h3>阶段 F · 工程化与简历沉淀（约 3–5 天）</h3>
+<ul><li>拆分 CAN 驱动层、CANopen 协议栈层、对象字典层、设备应用层。</li><li>补充日志、错误码、超时、重连、配置文件和单元/集成测试。</li><li>整理时序图、通信矩阵、对象字典表、异常场景和性能数据。</li><li>形成一个可复现的项目 README 和演示视频。</li></ul>
+</section>
+
+<section class="card" id="project"><h2>10 · 最终项目设计</h2>
+<h3>项目名称</h3><p class="lead"><b>基于 Linux 与 STM32 的 CANopen 设备通信及驱动器控制系统</b></p>
+<div class="diagram">
+ <div class="node" style="max-width:360px;margin:auto">RK3568 / Linux 主站<small>CANopen Master · NMT 管理 · SDO Client · PDO 消费/生产 · 诊断</small></div>
+ <div style="text-align:center;color:#8291ad;font-size:24px">↕</div>
+ <div style="text-align:center;color:#657089;font-size:12px;margin-bottom:8px">CAN 总线 / 收发器 / 终端电阻</div>
+ <div class="node" style="max-width:360px;margin:auto">STM32F407 从站<small>CANopenNode · OD · SDO Server · PDO · Heartbeat · EMCY</small></div>
+ <div style="text-align:center;color:#8291ad;font-size:24px">↕</div>
+ <div class="node" style="max-width:360px;margin:auto">设备应用 / 电机驱动器<small>先模拟过程数据；后接入真实 CiA 402 驱动器</small></div>
+</div>
+<h3>软件模块建议</h3>
+<table><thead><tr><th>模块</th><th>职责</th></tr></thead><tbody>
+<tr><td>CAN HAL / SocketCAN</td><td>底层 CAN 收发、过滤、错误处理。</td></tr><tr><td>CANopen Stack</td><td>NMT、SDO、PDO、SYNC、Heartbeat、EMCY。</td></tr><tr><td>Object Dictionary</td><td>对象定义、类型、访问权限、应用变量绑定。</td></tr><tr><td>Device Application</td><td>设备业务逻辑、模拟测点/电机状态。</td></tr><tr><td>CiA 402 Application</td><td>驱动器状态机、模式管理、控制目标与反馈。</td></tr><tr><td>Diagnostics</td><td>日志、超时、错误统计、抓包与诊断信息。</td></tr></tbody></table>
+<h3>建议工程目录</h3>
+<pre><code>canopen-project/
+├── linux-master/
+│   ├── src/             # 主站应用
+│   ├── config/          # Node ID、PDO、心跳等配置
+│   └── tools/           # 诊断与抓包脚本
+├── stm32-slave/
+│   ├── Core/            # STM32 工程
+│   ├── canopen/         # CANopenNode 与移植层
+│   └── app/             # 对象字典绑定和设备逻辑
+├── tests/
+│   ├── sdo/             # SDO 测试
+│   ├── pdo/             # PDO 测试
+│   ├── nmt/             # NMT 测试
+│   └── fault/           # 超时、故障测试
+├── captures/            # pcap / candump 日志
+└── docs/                # 架构、时序图、测试报告</code></pre>
+</section>
+
+<section class="card" id="tests"><h2>11 · 项目验收标准</h2>
+<p>不要以“代码能编译”作为完成标准。至少通过以下可观察测试：</p>
+<table><thead><tr><th>编号</th><th>测试项</th><th>通过标准</th><th>证据</th></tr></thead><tbody>
+<tr><td>T01</td><td>节点启动</td><td>上电后出现 Boot-up，节点进入预期 NMT 状态</td><td>candump / pcap</td></tr>
+<tr><td>T02</td><td>NMT 控制</td><td>Start、Stop、Reset Node 按预期改变节点状态</td><td>状态记录</td></tr>
+<tr><td>T03</td><td>SDO 读取</td><td>成功读取已定义对象，值和类型正确</td><td>请求/响应报文</td></tr>
+<tr><td>T04</td><td>SDO 写入</td><td>合法值写入成功，非法值返回合理错误</td><td>写前/写后值与 Abort</td></tr>
+<tr><td>T05</td><td>PDO 收发</td><td>映射字段顺序、长度和值一致</td><td>PDO 配置与抓包</td></tr>
+<tr><td>T06</td><td>Heartbeat</td><td>正常周期可见，停止 Producer 后 Consumer 超时</td><td>时间戳与告警日志</td></tr>
+<tr><td>T07</td><td>EMCY</td><td>触发模拟故障后发出 EMCY，错误信息可解释</td><td>EMCY 报文与日志</td></tr>
+<tr><td>T08</td><td>节点重启</td><td>重启后主站能重新识别并恢复配置/通信</td><td>恢复过程日志</td></tr>
+<tr><td>T09</td><td>CiA 402</td><td>状态机逐步使能，目标/实际值反馈正确</td><td>Controlword/Statusword 记录</td></tr>
+<tr><td>T10</td><td>故障恢复</td><td>故障原因清除后按设备要求复位并恢复</td><td>故障前后状态记录</td></tr>
+</tbody></table>
+<h3>最终要能回答的工程问题</h3>
+<ul class="checklist"><li>为什么设备收不到 NMT Start？</li><li>为什么 SDO 返回 Abort？如何定位 Index/Sub-index、权限和数据类型？</li><li>为什么 PDO 没有发送？是 NMT 状态、COB-ID、传输类型还是映射问题？</li><li>为什么 Heartbeat 超时？如何区分节点故障与总线问题？</li><li>为什么 CiA 402 发出 Enable operation 但没有进入 Operation enabled？</li><li>总线负载、PDO 周期、抖动和丢帧如何测量？</li></ul>
+</section>
+
+<section class="card" id="references"><h2>12 · 推荐工具与资料</h2>
+<table><thead><tr><th>工具/资料</th><th>用途</th><th>使用建议</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/CANopenNode/CANopenNode" target="_blank" rel="noopener">CANopenNode</a></td><td>开源 CANopen 协议栈</td><td>优先作为 Linux 仿真和 STM32 移植的学习对象。</td></tr>
+<tr><td><a href="https://github.com/linux-can/can-utils" target="_blank" rel="noopener">can-utils</a></td><td>SocketCAN 命令行工具</td><td>candump、cansend、cansequence 等用于底层观察。</td></tr>
+<tr><td><a href="https://www.wireshark.org/" target="_blank" rel="noopener">Wireshark</a></td><td>抓包分析</td><td>用于观察 CAN 报文；解析能力取决于接口、文件格式和 dissector 支持。</td></tr>
+<tr><td><a href="https://www.can-cia.org/" target="_blank" rel="noopener">CAN in Automation (CiA)</a></td><td>CANopen 规范与资料</td><td>查阅正式规范、CiA 402 和相关技术资料；部分规范可能需要购买/会员权限。</td></tr>
+</tbody></table>
+<div class="callout good"><b>选型建议：</b>先用 CANopenNode 学协议和完成最小主从通信；不要一开始就自己从零实现 SDO/PDO/NMT。先理解协议栈结构，再针对自己的硬件做移植、应用对象和诊断开发。</div>
+</section>
+<div class="footer">CANopen 学习手册 · 以实践验收为导向 · 可浏览器打开，也可打印为 PDF</div>
+</main></div></div></body></html>
